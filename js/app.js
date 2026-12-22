@@ -54,7 +54,7 @@ const tstat = id => st.done['t-' + id] ? 'know' : st.cards[id] ? 'learn' : '';
 function theoryView() {
   const li = t => `<li class="${tstat(t.id)}"><a href="#t-${t.id}"><b>${t.n}</b><span>${t.title}</span>${tstat(t.id) === 'know' ? '<em>знаю</em>' : ''}</a></li>`;
   const sec = (name, pr) => { const a = THEORY.filter(t => !!t.proof === pr), k = a.filter(t => st.done['t-' + t.id]).length; return `<section><h2>${name}</h2><p class="mut">Знаю ${k} из ${a.length}</p>${['int', 'ser'].map(p => `<h3>${p === 'int' ? 'Интегралы функций многих переменных' : 'Ряды'}</h3><ol class="qs">${a.filter(t => t.part === p).map(li).join('')}</ol>`).join('')}</section>`; };
-  show(`<div class="page"><h1>Теория</h1><p class="lead">27 вопросов из перечня. В каждом полный ответ с пояснениями, краткая запись для запоминания и самопроверка.</p><div class="two">${sec('С доказательством', true)}${sec('Без доказательства', false)}</div></div>`);
+  show(`<div class="page"><h1>Теория</h1><p class="lead">27 вопросов из перечня. В каждом полный ответ с пояснениями, краткая запись для запоминания и самопроверка.</p><p class="rule"><b>Без теории экзамен не сдать.</b> В билете два теоретических вопроса, и за них нужно набрать минимум половину баллов: ${THEORY_MIN} из ${THEORY_TASKS * 5}.</p><div class="two">${sec('С доказательством', true)}${sec('Без доказательства', false)}</div></div>`);
 }
 function vizHtml(v) { return `<figure class="viz" data-viz="${v}"><div class="pic"></div><figcaption aria-live="polite"></figcaption><div class="ctl">${VIZ[v].ctl.map(c => c.opts ? `<fieldset><legend>${c.label}</legend>${c.opts.map((o, i) => `<label class="seg"><input type="radio" name="${v}-${c.k}" value="${o[0]}" data-k="${c.k}" ${i ? '' : 'checked'}><span>${o[1]}</span></label>`).join('')}</fieldset>` : `<label class="rg"><span>${c.label}: <output>${String(c.val).replace('.', ',')}</output></span><input type="range" id="${v}-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"></label>`).join('')}</div></figure>`; }
 function vizRun(root) {
@@ -117,6 +117,8 @@ function rate(r) {
 /* ---- Билеты ---- */
 let ex = st.ex || null, tick; // начатый билет переживает перезагрузку страницы
 const keep = () => { st.ex = ex; save(); };
+const points = a => a.reduce((x, y) => x + (y || 0), 0);
+const threshold = s => { const t = points(s.slice(0, THEORY_TASKS)), ok = t >= THEORY_MIN; return `Теория: <b>${t} из ${THEORY_TASKS * 5}</b>. <span class="${ok ? 'pass' : 'low'}">${ok ? 'Порог пройден.' : `Порог не пройден: нужно минимум ${THEORY_MIN}.`}</span>`; };
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 function randomTicket() {
   const by = (...ids) => rnd(PROBLEMS.filter(p => ids.includes(p.type) && !(p.type === 'appl' && p.id === 'appl-2'))).id;
@@ -124,14 +126,13 @@ function randomTicket() {
 }
 function examView() {
   clearInterval(tick);
-  if (!ex) return show(`<div class="page narrow"><h1>Пробный билет</h1><p class="lead">Восемь заданий, как в присланных примерах: доказательство, вопрос без доказательства и шесть задач. Решайте на бумаге, потом сверьтесь и поставьте себе от 0 до 5 баллов за каждое задание, всего 40.</p>
+  if (!ex) return show(`<div class="page narrow"><h1>Пробный билет</h1><p class="lead">Восемь заданий, как в присланных примерах: доказательство, вопрос без доказательства и шесть задач. Решайте на бумаге, потом сверьтесь и поставьте себе от 0 до 5 баллов за каждое задание, всего 40.</p><p class="rule"><b>Порог по теории.</b> Чтобы сдать, за два теоретических вопроса нужно набрать минимум ${THEORY_MIN} баллов из ${THEORY_TASKS * 5}. Задачи этот порог не заменяют.</p>
     <ul class="decks"><li><button data-ticket="1"><span>Билет № 1</span><em>пример кафедры</em></button></li><li><button data-ticket="2"><span>Билет № 2</span><em>пример кафедры</em></button></li><li><button data-ticket="r"><span>Случайный билет</span><em>каждый раз новый</em></button></li></ul>
-    ${st.exams.length ? `<h2>Ваши результаты</h2><ul class="hist">${[...st.exams].reverse().slice(0, 12).map(e => `<li><span>${nice(e.d)}, ${low(e.n)}</span><i class="bar"><u style="width:${e.s / .4}%"></u></i><b>${e.s} из 40</b></li>`).join('')}</ul>` : ''}</div>`);
+    ${st.exams.length ? `<h2>Ваши результаты</h2><ul class="hist">${[...st.exams].reverse().slice(0, 12).map(e => `<li><span>${nice(e.d)}, ${low(e.n)}</span><i class="bar"><u style="width:${e.s / .4}%"></u></i><b>${e.s} из 40</b>${e.th === undefined ? '' : `<small class="${e.th < THEORY_MIN ? 'low' : ''}">Теория ${e.th} из ${THEORY_TASKS * 5}${e.th < THEORY_MIN ? ', порог не пройден' : ''}</small>`}</li>`).join('')}</ul>` : ''}</div>`);
   const T0 = ex.t0, q = ex.q.map((id, i) => ({ q: `<p>${ex.t ? ex.t[i] : TH[id].title + (i ? '.' : ' (с доказательством).')}</p>`, a: `<div class="brief">${TH[id].brief}</div><p><a href="#t-${id}">Полный ответ</a></p>` })).concat(ex.p.map(id => { const p = PR[id]; return { q: `<p class="src">${TY[p.type].title}</p><div>${p.q}</div>`, a: `${p.fig ? p.fig() : ''}<ol class="sol">${p.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="ans"><b>Ответ:</b> ${p.ans}</div>` }; }));
-  const sum = () => ex.s.reduce((a, b) => a + (b || 0), 0);
   show(`<div class="page narrow"><p class="crumb"><button class="lnk" data-ticket="">Выйти из билета</button></p><div class="exh"><h1>${ex.name}</h1><p id="clock"></p></div>
     <ol class="tk">${q.map((x, i) => `<li><div class="q">${x.q}</div>${ex.end ? `<details><summary>Решение</summary>${x.a}</details><fieldset class="pts"><legend>Баллы</legend>${[0, 1, 2, 3, 4, 5].map(v => `<label class="seg"><input type="radio" name="s${i}" value="${v}" data-pt="${i}" ${ex.s[i] === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</fieldset>` : ''}</li>`).join('')}</ol>
-    ${ex.end ? `<div class="foot"><p class="total">Итого: <b id="sum">${sum()}</b> из 40</p><button class="btn pri" data-act="saveex">Сохранить результат</button></div>` : '<button class="btn pri big" data-act="endex">Закончить и свериться</button>'}</div>`);
+    ${ex.end ? `<div class="foot"><p class="total">Итого: <b id="sum">${points(ex.s)}</b> из 40</p><p id="thr" role="status">${threshold(ex.s)}</p><button class="btn pri" data-act="saveex">Сохранить результат</button></div>` : '<button class="btn pri big" data-act="endex">Закончить и свериться</button>'}</div>`);
   const clock = () => { const s = Math.floor(((ex && ex.end || Date.now()) - T0) / 1000), e = $('#clock'); if (e) e.textContent = `Прошло ${Math.floor(s / 3600) ? Math.floor(s / 3600) + ' ч ' : ''}${Math.floor(s / 60) % 60} мин`; };
   clock(); if (!ex.end) tick = setInterval(clock, 5000);
 }
@@ -166,7 +167,7 @@ function route() {
   if (h !== last) scrollTo(0, 0); last = h;
 }
 addEventListener('hashchange', route);
-main.addEventListener('change', e => { const d = e.target.dataset; if (d.done) { if (e.target.checked) st.done[d.done] = 1; else { delete st.done[d.done]; if (d.done.startsWith('k-')) ofType(d.done.slice(2)).forEach(p => delete st.solved[p.id]); } save(); const y = scrollY; planView(); scrollTo(0, y); } if (d.pt) { ex.s[+d.pt] = +e.target.value; keep(); $('#sum').textContent = ex.s.reduce((a, b) => a + (b || 0), 0); } });
+main.addEventListener('change', e => { const d = e.target.dataset; if (d.done) { if (e.target.checked) st.done[d.done] = 1; else { delete st.done[d.done]; if (d.done.startsWith('k-')) ofType(d.done.slice(2)).forEach(p => delete st.solved[p.id]); } save(); const y = scrollY; planView(); scrollTo(0, y); } if (d.pt) { ex.s[+d.pt] = +e.target.value; keep(); $('#sum').textContent = points(ex.s); $('#thr').innerHTML = threshold(ex.s); } });
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, box = b.closest('.prob');
   if (d.tab) { tab = d.tab; const y = scrollY; route(); scrollTo(0, Math.min(y, $('.tabs').offsetTop - 80)); }
@@ -182,7 +183,7 @@ main.addEventListener('click', e => {
   if (d.rate) rate(+d.rate);
   if (d.ticket !== undefined) { ex = d.ticket ? { ...(d.ticket === 'r' ? randomTicket() : TICKETS[d.ticket]), t0: Date.now(), end: 0, s: [] } : null; keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'endex') { ex.end = Date.now(); keep(); examView(); scrollTo(0, 0); }
-  if (d.act === 'saveex') { st.exams.push({ d: today(), n: ex.name, s: ex.s.reduce((a, c) => a + (c || 0), 0) }); ex = null; keep(); examView(); scrollTo(0, 0); }
+  if (d.act === 'saveex') { st.exams.push({ d: today(), n: ex.name, s: points(ex.s), th: points(ex.s.slice(0, THEORY_TASKS)) }); ex = null; keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'copy') { const c = $('#code'); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(() => { $('#cmsg').textContent = 'Скопировано'; }).catch(() => { c.select(); $('#cmsg').textContent = 'Выделено, скопируйте вручную'; }); }
   if (d.act === 'merge') { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#incode').value.trim())))); if (!o.done) throw 0; Object.assign(st.done, o.done); for (const k in o.solved) if (st.solved[k] !== 'ok') st.solved[k] = o.solved[k]; for (const k in o.cards) if (!st.cards[k] || o.cards[k].due > st.cards[k].due) st.cards[k] = o.cards[k]; const seen = new Set(st.exams.map(x => JSON.stringify(x))); (o.exams || []).forEach(x => seen.has(JSON.stringify(x)) || st.exams.push(x)); save(); $('#imsg').textContent = 'Прогресс добавлен'; $('#code').value = btoa(unescape(encodeURIComponent(JSON.stringify(st)))); } catch (err) { $('#imsg').textContent = 'Код не подошёл. Скопируйте его целиком.'; } }
 });
