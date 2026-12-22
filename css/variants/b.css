@@ -1,0 +1,15 @@
+/* Доска: зелёная школьная доска и цветной мел, всегда тёмная */
+@font-face{font-family:Neucha;src:url(../vendor/fonts/neucha-cyrillic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Neucha;src:url(../vendor/fonts/neucha-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root,html[data-mode=dark],html[data-mode=light]{color-scheme:dark;--head:Neucha,cursive;--bg:#1c3a31;--ink:#f3f4ec;--mut:#b5c8bd;--blue:#ffe27a;--field:#ffe27a;--soft:#25493e;--mark:#2f5a4c;--red:#ffaba0;--line:#416658;--ok:#a6e3ff;--rc:6px;--cell:#8fb0a2;--know:#ffe27a;--knowink:#1c3a31;--learn:#3a6757;--fill:#a6e3ff33;--fill2:#ffaba02b;--fill3:#ffe27a4d;--top:#cdeeff;--left:#7fb9d6;--right:#5796b5;--edge:#1c3a31}
+.top,.nav{background:#152d26;border-color:#0f231d}.logo,.band h1,.hero h1,h1,h2{font-family:Neucha,cursive;font-weight:400}.logo{font-size:27px;color:#ffe27a}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:29px}
+.band,.hero{background:radial-gradient(60% 90% at 25% 30%,#ffffff12,transparent 70%),radial-gradient(50% 80% at 80% 70%,#ffffff0d,transparent 70%),#1c3a31;border-bottom:12px solid #b07a45;position:relative}
+.band h1,.hero h1{font-size:clamp(42px,7vw,66px);line-height:1}
+.hero .bg{stroke:#ffffff0f}.hero .pa{fill:#a6e3ff26}.hero .pl{stroke:#f3f4ec;stroke-dasharray:1 0}.hero .me{stroke:#ffe27a}.hero .hl{font:400 22px Neucha}
+.nav a[aria-current=page],.seg input:checked+span,.btn.pri,.decks button:hover:enabled{background:#ffe27a;color:#1c3a31;border-color:#ffe27a}.st::before{color:#1c3a31}.btn{background:none}
+.slots b{font:400 34px/1 Neucha;color:#ffe27a}.bar{background:#ffffff26}
+.bx.th{background:none;border:2px solid #ffe27a}.bx.df{background:#25493e}.bx.df h4,.bx.th h4{color:#ffe27a}.ans{background:none;border:2px dashed #ffe27a}
+.brief,.card{border:2px solid #f3f4ec;background:#1c3a31}.card h1{font-size:clamp(27px,4vw,36px)}.day.now{background:#2f5a4c}
+.art rect{fill:#1c3a31;stroke:#f3f4ec}.fan .fr rect{stroke:#ffe27a}.fan .fr text{fill:#ffe27a}.fan g:first-child text{fill:#ffaba0}.fan g:nth-child(2) text{fill:#a6e3ff}.sheet .gr40 text{font-weight:400;font-size:46px}
+svg .ln{stroke:#ffe27a}svg .c2{stroke:#a6e3ff}svg .c3{stroke:#ffaba0}svg .st1{stroke:#a6e3ff}
+.qs em{color:#a6e3ff}

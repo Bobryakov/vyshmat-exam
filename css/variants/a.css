@@ -1,0 +1,22 @@
+/* Тетрадь: бумага в клетку, синяя ручка, красные поля и пометки преподавателя */
+@font-face{font-family:Caveat;src:url(../vendor/fonts/caveat-cyrillic-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Caveat;src:url(../vendor/fonts/caveat-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{--head:Caveat,cursive;--bg:#fff;--ink:#17204a;--mut:#586086;--blue:#1d3fc0;--field:#1d3fc0;--soft:#eef3fd;--mark:#fff3a8;--red:#cf2230;--line:#cfd9ee;--grid:#dde8f8;--ok:#cf2230;--rc:2px;--cell:#1d3fc0;--learn:#fff3a8;--fill:#1d3fc02e;--top:#dfe8ff;--edge:#1d3fc0}
+html[data-mode=dark]{--bg:#12162a;--ink:#e8ecfb;--mut:#a5aed0;--blue:#9db4ff;--field:#3450bd;--soft:#1b2140;--mark:#54491a;--red:#ff8b90;--line:#303a63;--grid:#222b50;--ok:#ff8b90;--cell:#7f98ec;--know:#3450bd;--learn:#54491a;--fill:#9db4ff38;--top:#6c80d8;--edge:#12162a}
+.top,.nav{background:var(--bg)}.logo{font:700 30px/1 Caveat;color:var(--blue)}
+.band,.hero{color:var(--ink);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--bg);border-bottom:1px solid var(--line);position:relative}
+.band::after,.hero::after{content:"";position:absolute;top:0;bottom:0;left:calc(clamp(16px,4vw,48px)/2);width:2px;background:var(--red);opacity:.65}
+.band h1,.hero h1{font:700 clamp(50px,8vw,76px)/.9 Caveat;color:var(--blue);margin-bottom:10px}
+.hero .bg{display:none}.hero .pa{fill:var(--fill)}.hero .pl{stroke:var(--blue)}.hero .me{stroke:var(--red)}.hero .md{fill:var(--red)}.hero text{fill:var(--mut)}.hero .hl{font:700 25px Caveat;fill:var(--blue)}
+.cells a,.slots a{background:var(--bg)}.cells .know{background:var(--know,var(--blue))}.cells .learn{background:var(--learn)}.slots a{border-width:1.5px}.slots b{font:700 36px/.8 Caveat;color:var(--blue)}
+.nav a[aria-current=page]{background:none;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);border-radius:4px}
+.qs em{font:700 23px/1 Caveat;color:var(--red)}.types em{font:700 23px/1 Caveat;color:var(--blue)}.qs .know span{color:var(--mut)}
+h2{font-weight:750}.bx,.viz,.btn,.decks button,.ans,.seg span,.search input{border-radius:4px}
+.bx{background:var(--soft)}.bx.th{background:var(--mark)}.bx.df h4{color:var(--blue)}
+.st::before{background:none;border:2px solid var(--blue);color:var(--blue)}
+.brief,.card{border-radius:4px;border:1.5px solid var(--blue);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--bg)}
+.ans{background:none;border:2px solid var(--red)}.ans b:first-child{color:var(--red)}.pass{color:var(--blue)}.btn.ok{color:var(--blue);border-color:var(--blue)}.prob.ok{border-color:var(--blue)}
+.total b{font:700 42px/1 Caveat;color:var(--red)}
+svg .c2{stroke:#0f7a4a}svg .hd.c2,svg .dt.d2{fill:#0f7a4a}html[data-mode=dark] svg .c2{stroke:#6fd6a2}html[data-mode=dark] svg .hd.c2,html[data-mode=dark] svg .dt.d2{fill:#6fd6a2}
+.sheet .gr40 text{font:700 54px Caveat}.sheet .gr40 circle{stroke-width:3.5}
+@media(max-width:900px){.nav{background:var(--bg)}}

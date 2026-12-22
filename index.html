@@ -10,13 +10,14 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Вышмат">
+<script>/* светлая или тёмная тема: как в системе */{const q=matchMedia("(prefers-color-scheme:dark)"),f=()=>document.documentElement.dataset.mode=q.matches?"dark":"light";f();q.addEventListener("change",f)}</script>
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="top"><a class="logo" href="#plan">Вышмат</a>
 <div class="search"><input id="find" type="search" placeholder="Поиск: Лейбниц, Грин, полярные…" aria-label="Поиск по теории и задачам" autocomplete="off"><div id="res" hidden></div></div>
-<a class="sync" href="#progress">Прогресс и офлайн</a></header>
+<a class="sync" href="#progress" aria-label="Прогресс и офлайн"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9M12 12v9M9 18l3 3 3-3"/></svg><span>Прогресс и офлайн</span></a></header>
 <nav class="nav" aria-label="Разделы">
 <a href="#plan"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>План</a>
 <a href="#theory"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg>Теория</a>
