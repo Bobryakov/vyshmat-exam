@@ -1,4 +1,4 @@
-// Виды задач (TYPES) и сами задачи (PROBLEMS). Все задачи взяты из присланных КР и билетов.
+// Виды задач (TYPES) и сами задачи (PROBLEMS). Задачи взяты из присланных КР и билетов; добавленные через more составлены в том же стиле.
 const PI = Math.PI, sq = Math.sqrt;
 const TYPES = [
   { id: 'order', slot: 3, title: 'Изменить порядок интегрирования', algo: [
@@ -37,6 +37,8 @@ const TYPES = [
 
 const PROBLEMS = [];
 const add = (type, src, q, st, ans, fig) => PROBLEMS.push({ id: type + '-' + (PROBLEMS.filter(p => p.type === type).length + 1), type, src, q, steps: st, ans, fig });
+// Дополнительная задача: видна в разделе «Ещё задачи», на зачёт темы не влияет.
+const more = (type, ...rest) => { add(type, 'Дополнительная задача', ...rest); PROBLEMS[PROBLEMS.length - 1].extra = true; };
 
 /* ===== Порядок интегрирования ===== */
 add('order', 'Билет 1, № 3', T`$$\int_{-1}^0dx\int_{-2x}^2f(x;y)\,dy$$`, [
@@ -75,6 +77,18 @@ add('order', 'КР1, вариант 4, № 1', T`$$\int_0^2dy\int_{2-y}^{4-y^2}f
   T`При $2\le x\le4$ низ — ось $y=0$, верх — та же парабола.`],
   T`$$\int_0^2dx\int_{2-x}^{\sqrt{4-x}}f\,dy+\int_2^4dx\int_0^{\sqrt{4-x}}f\,dy$$`,
   () => Plot([-.5, 4.6], [-.5, 2.6]).axes().areaX(0, 2, y => 2 - y, y => 4 - y * y).fn(x => 2 - x, -.3, 2.4).fx(y => 4 - y * y, 0, 2.1, 'c2').seg(2, 0, 2, sq(2), 'dash').arrow(1, 1, 1, sq(3), 'c3').arrow(3, 0, 3, 1, 'c3').svg());
+more('order', T`$$\int_0^2dx\int_{x^2}^{2x}f(x;y)\,dy$$`, [
+  T`Область: $0\le x\le2$, снизу парабола $y=x^2$, сверху прямая $y=2x$. Общие точки $(0;0)$ и $(2;4)$.`,
+  T`Из $y=2x$ получаем $x=\frac y2$, из $y=x^2$ при $x\ge0$ получаем $x=\sqrt y$.`,
+  T`По $y$: $0\le y\le4$. Стрелка по $x$ входит через прямую $x=\frac y2$, выходит через параболу $x=\sqrt y$. Делить область не надо.`],
+  T`$$\int_0^4dy\int_{y/2}^{\sqrt y}f(x;y)\,dx$$`,
+  () => Plot([-.6, 2.6], [-.5, 4.6], { eq: false, h: 300, w: 380 }).axes().area(0, 2, x => x * x, x => 2 * x).fn(x => 2 * x, -.2, 2.25).fn(x => x * x, -.6, 2.13, 'c2').arrow(1, 2, sq(2), 2, 'c3').txt(.45, 2, 'y = 2x', -14, 0).txt(1.6, 2, 'y = x²', 8, 4).svg());
+more('order', T`$$\int_1^e dx\int_0^{\ln x}f(x;y)\,dy$$`, [
+  T`Область: $1\le x\le e$, снизу ось $y=0$, сверху кривая $y=\ln x$. Она начинается в $(1;0)$ и доходит до $(e;1)$.`,
+  T`Из $y=\ln x$ получаем $x=e^y$. Это левая граница, правая граница $x=e$.`,
+  T`По $y$: от $0$ до $\ln e=1$.`],
+  T`$$\int_0^1dy\int_{e^y}^e f(x;y)\,dx$$`,
+  () => Plot([-.4, 3.3], [-.6, 1.6]).axes().area(1, Math.E, () => 0, Math.log).fn(Math.log, .6, 3.2).seg(Math.E, -.4, Math.E, 1.5, 'c2').arrow(Math.exp(.5), .5, Math.E, .5, 'c3').txt(1.1, .75, 'y = ln x', -14, 0).txt(Math.E, 1.4, 'x = e', 6, 0).svg());
 
 /* ===== Декартовы ===== */
 const tri = f => () => Plot([-.3, 2.6], [-.4, 2.5]).axes().poly([[1, 1], [2, 0], [2, 2]]).fn(x => x, -.2, 2.4).fn(x => 2 - x, -.2, 2.3, 'c2').seg(2, -.3, 2, 2.4, 'c4').arrow(1.6, .4, 1.6, 1.6, 'c3').txt(.45, .75, 'y = x').txt(.2, 1.9, 'y = 2 − x').dot(1, 1).svg();
@@ -107,6 +121,27 @@ add('dec', 'КР1, вариант 4, № 2', T`$$\iint\limits_D(x+y)\,dxdy,\quad
   T`$\displaystyle\int_x^{4-x}(x+y)\,dy=x(4-2x)+\frac{(4-x)^2-x^2}2=4x-2x^2+8-4x=8-2x^2$`,
   T`$\displaystyle\int_0^2(8-2x^2)\,dx=16-\frac{16}3$`], T`$\dfrac{32}3$`,
   () => Plot([-.6, 3], [-.4, 4.4]).axes().poly([[0, 0], [2, 2], [0, 4]]).fn(x => x, -.3, 2.8).fn(x => 4 - x, -.3, 2.9, 'c2').arrow(1, 1, 1, 3, 'c3').svg());
+more('dec', T`$$\iint\limits_Dxy\,dxdy,\quad D:\ y=x^2,\ y=\sqrt x$$`, [
+  T`Пересечение: $x^2=\sqrt x\Rightarrow x=0,\ x=1$. Область: $0\le x\le1,\ x^2\le y\le\sqrt x$ (внутри отрезка корень больше квадрата).`,
+  T`$\displaystyle\int_{x^2}^{\sqrt x}xy\,dy=\frac{xy^2}2\Big|_{x^2}^{\sqrt x}=\frac{x(x-x^4)}2=\frac{x^2-x^5}2$`,
+  T`$\displaystyle\int_0^1\frac{x^2-x^5}2dx=\frac12\Big(\frac13-\frac16\Big)$`], T`$\dfrac1{12}$`,
+  () => Plot([-.3, 1.5], [-.3, 1.4]).axes().area(0, 1, x => x * x, sq).fn(sq, 0, 1.45).fn(x => x * x, -.3, 1.17, 'c2').arrow(.4, .16, .4, sq(.4), 'c3').txt(.15, .75, 'y = √x').txt(.8, .5, 'y = x²', 4, 8).svg());
+more('dec', T`$$\iint\limits_Dx\,dxdy,\quad D:\ y=x^2,\ y=x+2$$`, [
+  T`Пересечение: $x^2=x+2\Rightarrow x^2-x-2=0\Rightarrow x=-1,\ x=2$. Область: $-1\le x\le2,\ x^2\le y\le x+2$.`,
+  T`$\displaystyle\int_{x^2}^{x+2}x\,dy=x(x+2-x^2)=x^2+2x-x^3$`,
+  T`$\displaystyle\int_{-1}^2(x^2+2x-x^3)\,dx=\Big(\frac{x^3}3+x^2-\frac{x^4}4\Big)\Big|_{-1}^2=\frac83-\frac5{12}$`], T`$\dfrac94$`,
+  () => Plot([-1.8, 2.6], [-.5, 4.6]).axes().area(-1, 2, x => x * x, x => x + 2).fn(x => x + 2, -1.7, 2.5).fn(x => x * x, -1.75, 2.13, 'c2').arrow(.7, .49, .7, 2.7, 'c3').svg());
+more('dec', T`$$\iint\limits_Dy\,dxdy,\quad D:\ x=y^2,\ x+y=2,\ y=0\quad(y\ge0)$$`, [
+  T`Парабола $x=y^2$ и прямая $x=2-y$ при $y\ge0$ встречаются в точке $(1;1)$: $y^2+y-2=0\Rightarrow y=1$.`,
+  T`Если сначала идти по $y$, область придётся делить прямой $x=1$. Поэтому внутренний интеграл берём по $x$: $\ 0\le y\le1,\ y^2\le x\le2-y$.`,
+  T`$\displaystyle\int_0^1y\,dy\int_{y^2}^{2-y}dx=\int_0^1y(2-y-y^2)\,dy$`,
+  T`$\displaystyle=\Big(y^2-\frac{y^3}3-\frac{y^4}4\Big)\Big|_0^1=1-\frac13-\frac14$`], T`$\dfrac5{12}$`,
+  () => Plot([-.4, 2.5], [-.5, 1.6]).axes().areaX(0, 1, y => y * y, y => 2 - y).fx(y => y * y, 0, 1.45).fx(y => 2 - y, -.4, 1.5, 'c2').arrow(.25, .5, 1.5, .5, 'c3').txt(.3, 1, 'x = y²', -14, 0).txt(1.5, .85, 'x = 2 − y').svg());
+more('dec', T`$$\iint\limits_De^{y^2}dxdy,\quad D:\ y=x,\ y=1,\ x=0$$`, [
+  T`Область — треугольник $(0;0),\ (0;1),\ (1;1)$.`,
+  T`Первообразная $e^{y^2}$ по $y$ не выражается через элементарные функции, поэтому начинать с $dy$ нельзя. Берём внутренний интеграл по $x$: $\ 0\le y\le1,\ 0\le x\le y$.`,
+  T`$\displaystyle\int_0^1e^{y^2}dy\int_0^ydx=\int_0^1y\,e^{y^2}dy=\frac12e^{y^2}\Big|_0^1$`], T`$\dfrac{e-1}2$`,
+  () => Plot([-.4, 1.5], [-.3, 1.4]).axes().poly([[0, 0], [1, 1], [0, 1]]).fn(x => x, -.25, 1.3).seg(-.3, 1, 1.4, 1, 'c2').arrow(0, .6, .6, .6, 'c3').txt(.75, .6, 'y = x', 4, 0).svg());
 
 /* ===== Полярные ===== */
 add('pol', 'КР1, вариант 1, № 3', T`$$\iint\limits_D\Big(1+\frac{y^2}{x^2}\Big)dxdy,\quad D:\ \pi\le x^2+y^2\le4\pi,\ y\ge0,\ y\le x$$`, [
@@ -127,6 +162,27 @@ add('pol', 'КР1, вариант 4, № 3', T`$$\iint\limits_D\sqrt{x^2+y^2}\,d
   T`Кольцо: $0\le\varphi\le2\pi,\ 1\le\rho\le2$, под интегралом $\sqrt{x^2+y^2}=\rho$.`,
   T`$\displaystyle\int_0^{2\pi}d\varphi\int_1^2\rho\cdot\rho\,d\rho=2\pi\cdot\frac{\rho^3}3\Big|_1^2=2\pi\cdot\frac73$`], T`$\dfrac{14\pi}3$`,
   () => Plot([-2.4, 2.4], [-2.3, 2.3]).axes().sector(0, 2 * PI, () => 1, () => 2).par(Math.cos, Math.sin, 0, 2 * PI).par(t => 2 * Math.cos(t), t => 2 * Math.sin(t), 0, 2 * PI, 'c2').arrow(Math.cos(.7), Math.sin(.7), 2 * Math.cos(.7), 2 * Math.sin(.7), 'c3').svg());
+more('pol', T`$$\iint\limits_De^{-x^2-y^2}dxdy,\quad D:\ x^2+y^2\le1,\ x\ge0,\ y\ge0$$`, [
+  T`Четверть круга: $0\le\varphi\le\frac\pi2,\ 0\le\rho\le1$, под интегралом $e^{-\rho^2}$.`,
+  T`$\displaystyle\int_0^{\pi/2}d\varphi\int_0^1e^{-\rho^2}\rho\,d\rho=\frac\pi2\cdot\Big(-\frac12e^{-\rho^2}\Big)\Big|_0^1=\frac\pi2\cdot\frac{1-e^{-1}}2$`,
+  T`Множитель $\rho$ здесь помогает: $\rho\,d\rho=-\frac12d(-\rho^2)$. По той же идее считают интеграл Эйлера–Пуассона.`], T`$\dfrac\pi4\Big(1-\dfrac1e\Big)$`,
+  () => Plot([-.4, 1.5], [-.4, 1.4]).axes().sector(0, PI / 2, () => 0, () => 1).par(Math.cos, Math.sin, 0, PI / 2).arrow(0, 0, Math.cos(.8), Math.sin(.8), 'c3').svg());
+more('pol', T`$$\iint\limits_Dy\,dxdy,\quad D:\ x^2+y^2\le2y$$`, [
+  T`Круг $x^2+(y-1)^2\le1$. В полярных: $\rho^2\le2\rho\sin\varphi\Rightarrow0\le\rho\le2\sin\varphi$. Круг лежит выше оси $Ox$, поэтому $0\le\varphi\le\pi$.`,
+  T`$\displaystyle\int_0^\pi\sin\varphi\,d\varphi\int_0^{2\sin\varphi}\rho^2d\rho=\int_0^\pi\sin\varphi\cdot\frac{8\sin^3\varphi}3d\varphi=\frac83\int_0^\pi\sin^4\varphi\,d\varphi$`,
+  T`$\sin^4\varphi=\Big(\dfrac{1-\cos2\varphi}2\Big)^2=\dfrac38-\dfrac{\cos2\varphi}2+\dfrac{\cos4\varphi}8$, поэтому $\displaystyle\int_0^\pi\sin^4\varphi\,d\varphi=\frac{3\pi}8$.`], T`$\pi$`,
+  () => Plot([-1.5, 1.7], [-.4, 2.4]).axes().sector(0, PI, () => 0, t => 2 * Math.sin(t)).par(Math.cos, t => 1 + Math.sin(t), 0, 2 * PI).arrow(0, 0, 2 * Math.sin(1) * Math.cos(1), 2 * Math.sin(1) * Math.sin(1), 'c3').txt(.75, 1.85, 'ρ = 2sin φ').svg());
+more('pol', T`$$\iint\limits_Dxy\,dxdy,\quad D:\ 1\le x^2+y^2\le9,\ y\ge x,\ x\ge0$$`, [
+  T`Кольцо $1\le\rho\le3$. Из $y\ge x$ и $x\ge0$: $\ \frac\pi4\le\varphi\le\frac\pi2$.`,
+  T`$xy=\rho^2\cos\varphi\sin\varphi$, вместе с множителем $\rho$ получается $\rho^3$.`,
+  T`$\displaystyle\int_{\pi/4}^{\pi/2}\sin\varphi\cos\varphi\,d\varphi\cdot\int_1^3\rho^3d\rho=\frac{\sin^2\varphi}2\Big|_{\pi/4}^{\pi/2}\cdot\frac{\rho^4}4\Big|_1^3=\frac14\cdot20$`], T`$5$`,
+  () => Plot([-.6, 3.5], [-.5, 3.4]).axes().sector(PI / 4, PI / 2, () => 1, () => 3).par(Math.cos, Math.sin, 0, PI / 2).par(t => 3 * Math.cos(t), t => 3 * Math.sin(t), 0, PI / 2, 'c2').fn(x => x, -.4, 2.9, 'c4').arrow(Math.cos(1.15), Math.sin(1.15), 3 * Math.cos(1.15), 3 * Math.sin(1.15), 'c3').txt(2.5, 2.5, 'y = x', 8, 6).svg());
+more('pol', T`$$\iint\limits_D\sqrt{4-x^2-y^2}\,dxdy,\quad D:\ x^2+y^2\le4,\ y\ge0$$`, [
+  T`Верхний полукруг: $0\le\varphi\le\pi,\ 0\le\rho\le2$, под интегралом $\sqrt{4-\rho^2}$.`,
+  T`$\displaystyle\int_0^2\sqrt{4-\rho^2}\,\rho\,d\rho=-\frac12\int_0^2(4-\rho^2)^{1/2}d(4-\rho^2)=-\frac13(4-\rho^2)^{3/2}\Big|_0^2=\frac83$`,
+  T`Умножаем на $\displaystyle\int_0^\pi d\varphi=\pi$.`,
+  T`Проверка: это четверть шара радиуса $2$, её объём $\frac14\cdot\frac43\pi\cdot8=\frac{8\pi}3$.`], T`$\dfrac{8\pi}3$`,
+  () => Plot([-2.5, 2.6], [-.5, 2.5]).axes().sector(0, PI, () => 0, () => 2).par(t => 2 * Math.cos(t), t => 2 * Math.sin(t), 0, PI).arrow(0, 0, 2 * Math.cos(.8), 2 * Math.sin(.8), 'c3').svg());
 
 /* ===== Площадь ===== */
 add('area', 'КР1, вариант 1, № 4', T`Найти площадь области, ограниченной линиями $x+y^2=1$ и $y+2x+1=0$.`, [
@@ -148,6 +204,15 @@ add('area', 'КР1, вариант 4, № 4', T`Найти площадь обл
   T`Пересечение: $2-x^2=x\Rightarrow x^2+x-2=0\Rightarrow x=1$. Область: $0\le x\le1,\ x\le y\le2-x^2$.`,
   T`$\displaystyle S=\int_0^1(2-x^2-x)\,dx=2-\frac13-\frac12$`], T`$\dfrac76$`,
   () => Plot([-.6, 1.8], [-.4, 2.4]).axes().area(0, 1, x => x, x => 2 - x * x).fn(x => x, -.3, 1.6).fn(x => 2 - x * x, -.5, 1.45, 'c2').arrow(.5, .5, .5, 1.75, 'c3').svg());
+more('area', T`Найти площадь области, ограниченной линиями $y=x^2$ и $y=4x-x^2$.`, [
+  T`Пересечение: $x^2=4x-x^2\Rightarrow2x^2-4x=0\Rightarrow x=0,\ x=2$. Между ними выше $y=4x-x^2$ (при $x=1$: $3>1$).`,
+  T`$\displaystyle S=\int_0^2dx\int_{x^2}^{4x-x^2}dy=\int_0^2(4x-2x^2)\,dx=\Big(2x^2-\frac{2x^3}3\Big)\Big|_0^2=8-\frac{16}3$`], T`$\dfrac83$`,
+  () => Plot([-.8, 3], [-.6, 4.6]).axes().area(0, 2, x => x * x, x => 4 * x - x * x).fn(x => x * x, -.75, 2.12).fn(x => 4 * x - x * x, -.12, 3, 'c2').arrow(1, 1, 1, 3, 'c3').svg());
+more('area', T`Найти площадь области, ограниченной линиями $x^2+y^2=2x,\ x^2+y^2=4x,\ y=0,\ y=x$.`, [
+  T`Обе окружности проходят через начало координат, поэтому переходим к полярным: $\rho=2\cos\varphi$ и $\rho=4\cos\varphi$. Лучи $y=0$ и $y=x$ дают $0\le\varphi\le\frac\pi4$.`,
+  T`$\displaystyle S=\int_0^{\pi/4}d\varphi\int_{2\cos\varphi}^{4\cos\varphi}\rho\,d\rho=\int_0^{\pi/4}\frac{16\cos^2\varphi-4\cos^2\varphi}2d\varphi=6\int_0^{\pi/4}\cos^2\varphi\,d\varphi$`,
+  T`$\displaystyle=3\int_0^{\pi/4}(1+\cos2\varphi)\,d\varphi=3\Big(\varphi+\frac{\sin2\varphi}2\Big)\Big|_0^{\pi/4}=3\Big(\frac\pi4+\frac12\Big)$`], T`$\dfrac{3\pi}4+\dfrac32$`,
+  () => Plot([-.6, 4.4], [-.7, 2.6]).axes().sector(0, PI / 4, t => 2 * Math.cos(t), t => 4 * Math.cos(t)).par(t => 1 + Math.cos(t), Math.sin, -.7, PI).par(t => 2 + 2 * Math.cos(t), t => 2 * Math.sin(t), -.3, PI, 'c2').fn(x => x, -.4, 2.5, 'c4').arrow(2 * Math.cos(.35) ** 2, 2 * Math.cos(.35) * Math.sin(.35), 4 * Math.cos(.35) ** 2, 4 * Math.cos(.35) * Math.sin(.35), 'c3').svg());
 
 /* ===== Прикладные ===== */
 add('appl', 'КР1, вариант 1, № 5', T`Температура пластины $T(x;y)=100-4x^2-y^2$ (°C, $x$ и $y$ в см). Найти среднюю температуру по области $D$ между параболами $x=y^2$ и $x=3-y^2$.`, [
@@ -270,6 +335,38 @@ add('green', 'КР2, вариант 4, № 4', T`Поле скоростей $\v
   T`Контур замкнут — применяем формулу Грина: $P=-(y+1),\ Q=x$, $\ Q'_x-P'_y=1+1=2$.`,
   T`$\displaystyle A=\iint_D2\,dxdy=2S_D=2\cdot\pi\cdot3^2$ (обход против часовой стрелки).`], T`$18\pi$`,
   () => Plot([-3.6, 3.6], [-4.4, 2.6], { w: 340 }).axes().poly(Array.from({ length: 60 }, (_, i) => [3 * Math.cos(i * PI / 30), -1 + 3 * Math.sin(i * PI / 30)])).par(t => 3 * Math.cos(t), t => -1 + 3 * Math.sin(t), 0, 2 * PI, 'c1', 3).dot(0, -1, '(0; −1)').svg());
+more('green', T`$$\oint\limits_C-x^2y\,dx+xy^2dy,\quad C:\ x^2+y^2=4$$`, [
+  T`$P=-x^2y,\ Q=xy^2$: $\ Q'_x-P'_y=y^2+x^2$.`,
+  T`$D$ — круг радиуса $2$, в полярных $x^2+y^2=\rho^2$.`,
+  T`$\displaystyle\iint_D(x^2+y^2)\,dxdy=\int_0^{2\pi}d\varphi\int_0^2\rho^2\cdot\rho\,d\rho=2\pi\cdot\frac{\rho^4}4\Big|_0^2=2\pi\cdot4$`], T`$8\pi$`,
+  () => Plot([-2.5, 2.5], [-2.4, 2.4], { w: 340 }).axes().sector(0, 2 * PI, () => 0, () => 2).par(t => 2 * Math.cos(t), t => 2 * Math.sin(t), 0, 2 * PI, 'c1', 3).svg());
+more('green', T`$$\oint\limits_C(x+y)^2dx-(x^2+y^2)\,dy,$$ $C$ — контур треугольника $O(0;0),\ A(1;0),\ B(0;1)$, обход против часовой стрелки.`, [
+  T`$P=(x+y)^2,\ Q=-(x^2+y^2)$: $\ Q'_x-P'_y=-2x-2(x+y)=-4x-2y$.`,
+  T`Гипотенуза $AB$: $y=1-x$. Область: $0\le x\le1,\ 0\le y\le1-x$.`,
+  T`$\displaystyle\int_0^{1-x}(-4x-2y)\,dy=-4x(1-x)-(1-x)^2=3x^2-2x-1$`,
+  T`$\displaystyle\int_0^1(3x^2-2x-1)\,dx=1-1-1$`], T`$-1$`,
+  () => Plot([-.4, 1.5], [-.3, 1.4]).axes().poly([[0, 0], [1, 0], [0, 1]]).arrow(0, 0, 1, 0, 'c1', .55).arrow(1, 0, 0, 1, 'c1', .55).arrow(0, 1, 0, 0, 'c1', .55).dot(1, 0, 'A', 4, -10).dot(0, 1, 'B', 8, -4).svg());
+more('green', T`$$\oint\limits_Cy^2dx+(x+y)^2dy,\quad C:\ y=x^2,\ y=x$$`, [
+  T`$P=y^2,\ Q=(x+y)^2$: $\ Q'_x-P'_y=2(x+y)-2y=2x$.`,
+  T`Линии пересекаются в $(0;0)$ и $(1;1)$. Область: $0\le x\le1,\ x^2\le y\le x$.`,
+  T`$\displaystyle\iint_D2x\,dxdy=\int_0^12x(x-x^2)\,dx=\frac23-\frac12$`], T`$\dfrac16$`,
+  () => Plot([-.4, 1.5], [-.3, 1.4]).axes().area(0, 1, x => x * x, x => x).par(t => t, t => t * t, 0, 1, 'c1', 1).arrow(1, 1, 0, 0, 'c1', .5).txt(.2, .55, 'y = x').txt(.8, .5, 'y = x²', 4, 8).svg());
+more('green', T`$$\oint\limits_C(e^x-y^3)\,dx+(x^3+\cos y)\,dy,$$ $C$ — окружность $x^2+y^2=1$, обход <b>по часовой стрелке</b>.`, [
+  T`$P=e^x-y^3,\ Q=x^3+\cos y$. Слагаемые $e^x$ и $\cos y$ при дифференцировании исчезают: $\ Q'_x-P'_y=3x^2+3y^2$.`,
+  T`При обходе против часовой стрелки: $\displaystyle\iint_D3(x^2+y^2)\,dxdy=3\int_0^{2\pi}d\varphi\int_0^1\rho^3d\rho=3\cdot2\pi\cdot\frac14=\frac{3\pi}2$.`,
+  T`По условию обход по часовой стрелке, поэтому меняем знак.`], T`$-\dfrac{3\pi}2$`,
+  () => Plot([-1.4, 1.4], [-1.3, 1.3], { w: 340 }).axes().sector(0, 2 * PI, () => 0, () => 1).par(t => Math.cos(t), t => -Math.sin(t), 0, 2 * PI, 'c1', 3).svg());
+more('green', T`$$\oint\limits_C(x-y^2)\,dx+2xy\,dy,$$ $C$ — граница верхнего полукруга $x^2+y^2\le4,\ y\ge0$, обход против часовой стрелки.`, [
+  T`$P=x-y^2,\ Q=2xy$: $\ Q'_x-P'_y=2y+2y=4y$.`,
+  T`Полукруг: $0\le\varphi\le\pi,\ 0\le\rho\le2$. Круг здесь не полный, поэтому интеграл от $\sin\varphi$ не равен нулю.`,
+  T`$\displaystyle\iint_D4y\,dxdy=4\int_0^\pi\sin\varphi\,d\varphi\int_0^2\rho^2d\rho=4\cdot2\cdot\frac83$`], T`$\dfrac{64}3$`,
+  () => Plot([-2.5, 2.6], [-.5, 2.5]).axes().sector(0, PI, () => 0, () => 2).par(t => 2 * Math.cos(t), t => 2 * Math.sin(t), 0, PI, 'c1', 2).arrow(-2, 0, 2, 0, 'c1', .7).svg());
+more('green', T`$$\int\limits_{AB}(x^2-y)\,dx+(x+y^2)\,dy,$$ $AB$ — верхняя полуокружность $x^2+y^2=1$ от $A(1;0)$ до $B(-1;0)$. Решить с помощью формулы Грина.`, [
+  T`Кривая не замкнута, а формула Грина работает только для замкнутого контура. Замкнём её отрезком $BA$ оси $Ox$: получится граница полукруга с обходом против часовой стрелки.`,
+  T`$Q'_x-P'_y=1-(-1)=2$, значит, по всему контуру $\displaystyle\oint=\iint_D2\,dxdy=2S_D=2\cdot\frac\pi2=\pi$.`,
+  T`На отрезке $BA$: $y=0,\ dy=0$, $x$ идёт от $-1$ до $1$: $\ \displaystyle\int_{BA}=\int_{-1}^1x^2dx=\frac23$.`,
+  T`$\displaystyle\int_{AB}=\oint-\int_{BA}=\pi-\frac23$`], T`$\pi-\dfrac23$`,
+  () => Plot([-1.4, 1.5], [-.4, 1.4]).axes().sector(0, PI, () => 0, () => 1).par(Math.cos, Math.sin, 0, PI, 'c1', 2).arrow(-1, 0, 1, 0, 'c2', .7).dot(1, 0, 'A', 8, -8).dot(-1, 0, 'B', -20, -8).svg());
 
 /* ===== Не зависит от пути ===== */
 const br = (a, b, xr, yr, o) => () => Plot(xr, yr, o).axes().arrow(a[0], a[1], b[0], a[1], 'c1', .6).arrow(b[0], a[1], b[0], b[1], 'c1', .6).seg(a[0], a[1], b[0], b[1], 'dash').dot(...a, 'A', -16, 14).dot(...b, 'B').svg('Путь интегрирования по ломаной');

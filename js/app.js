@@ -15,7 +15,9 @@ const MON = ['января', 'февраля', 'марта', 'апреля', 'м
 const nice = s => { const d = at(s); return d.getDate() + ' ' + MON[d.getMonth()]; };
 const TH = Object.fromEntries(THEORY.map(t => [t.id, t])), PR = Object.fromEntries(PROBLEMS.map(p => [p.id, p])), TY = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const ofType = id => PROBLEMS.filter(p => p.type === id);
-const training = id => ofType(id).slice(1); // первая задача вида разобрана как пример, отметки у неё нет
+const training = id => ofType(id).slice(1).filter(p => !p.extra); // первая задача вида разобрана как пример, отметки у неё нет
+const extra = id => ofType(id).filter(p => p.extra);
+const weak = () => PROBLEMS.filter(p => st.solved[p.id] === 'bad');
 
 const { safe, fit, render } = Formulas;
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(main); const h = $('.hero svg'); if (h) h.outerHTML = curve().svg; }, 150); });
@@ -45,6 +47,7 @@ function planView() {
     ${cur ? (cur[2].length ? rows(cur[2].map(item)) : '<p>Сегодня по плану отдых.</p>') : left === 0 ? '<p>Пролистайте <a href="#theory">краткие записи</a>. Удачи!</p>' : left > 0 && next ? `<p>План начинается ${nice(next[0])}. Можно начать раньше:</p>${rows(next[2].map(item))}` : ''}
     ${late.length ? `<h2>Догнать (${late.length})</h2><p class="mut">Из прошлых дней. Берите по одному-два пункта, когда есть время.</p>${rows(late)}` : ''}
     <h2>Повторение</h2><p>${dueCards().length ? `К повторению ${dueCards().length} ${pl(dueCards().length, 'карточка', 'карточки', 'карточек')}. <a href="#cards">Начать</a>` : 'Карточек к повторению сейчас нет. <a href="#cards">Открыть все карточки</a>'}</p>
+    <h2>Слабые места${weak().length ? ` (${weak().length})` : ''}</h2>${weak().length ? `<ul class="weak">${weak().map(p => `<li><a href="#p-${p.id}">${TY[p.type].title}</a><small>${p.extra ? `Дополнительная задача ${extra(p.type).indexOf(p) + 1}` : `Задача ${training(p.type).indexOf(p) + 1}. ${p.src}`}</small></li>`).join('')}</ul><p class="mut">Решите задачу снова и нажмите «Решено верно», тогда она уйдёт из списка.</p>` : '<p class="mut">Здесь соберутся задачи, которые вы отметите «Повторить позже».</p>'}
   </section><section><h2>Весь план</h2><p class="mut">Часов нет специально: время решаете вы. Невыполненное само перейдёт в список «Догнать».</p>
     ${PLAN.map(d => { const it = d[2].map(item), k = it.filter(i => isDone(i.k)).length; return `<details class="day ${d[0] === td ? 'now' : ''}" ${d[0] === td ? 'open' : ''}><summary><b>${nice(d[0])}, ${WD[at(d[0]).getDay()]}</b><span>${d[1]}</span><i>${it.length ? k + '/' + it.length : ''}</i></summary>${it.length ? rows(it) : '<p class="mut">Ничего не запланировано.</p>'}</details>`; }).join('')}
     <div class="day last"><b>12 января, вт</b><span>Экзамен</span></div></section></div>`);
@@ -81,10 +84,10 @@ function questionView(id) {
 /* ---- Задачи ---- */
 const cnt = id => training(id).filter(p => st.solved[p.id] === 'ok').length;
 function tasksView() {
-  show(`<div class="page"><h1>Задачи</h1><p class="lead">Все задачи взяты из ваших контрольных и двух примеров билета. Сначала алгоритм и разбор, затем тренировка с пошаговыми подсказками.</p>
+  show(`<div class="page"><h1>Задачи</h1><p class="lead">Основные задачи взяты из ваших контрольных и двух примеров билета. Для двойных интегралов и формулы Грина есть ещё дополнительные, в том же стиле. Сначала алгоритм и разбор, затем тренировка с пошаговыми подсказками.</p>
   <ol class="types">${TYPES.map(t => { const n = training(t.id).length, k = cnt(t.id); return `<li><a href="#k-${t.id}"><span>${t.title}</span><small>задание ${t.slot} в билете</small><i class="bar"><u style="width:${100 * k / n}%"></u></i><em>${k} из ${n}</em></a></li>`; }).join('')}</ol></div>`);
 }
-const probHtml = (p, open, n) => `<section class="prob ${st.solved[p.id] || ''}" id="p-${p.id}"><p class="src">${n ? 'Задача ' + n + '. ' : ''}${p.src}</p><div class="q">${p.q}</div>${p.fig ? `<details class="fig" ${open ? 'open' : ''}><summary>Рисунок</summary>${p.fig()}</details>` : ''}
+const probHtml = (p, open, n) => `<section class="prob ${st.solved[p.id] || ''}" id="p-${p.id}"><p class="src">${p.extra ? 'Дополнительная задача ' + n : n ? 'Задача ' + n + '. ' : ''}${p.extra ? '' : p.src}</p><div class="q">${p.q}</div>${p.fig ? `<details class="fig" ${open ? 'open' : ''}><summary>Рисунок</summary>${p.fig()}</details>` : ''}
   <ol class="sol">${p.steps.map(s => `<li ${open ? '' : 'hidden'}>${s}</li>`).join('')}</ol><div class="ans" ${open ? '' : 'hidden'}><b>Ответ:</b> ${p.ans}</div>
   ${open ? '' : `<div class="acts"><button class="btn" data-act="hint">Подсказка: шаг 1 из ${p.steps.length}</button><button class="btn" data-act="all">Показать решение</button></div><div class="mark" hidden><span>Получилось?</span><button class="btn" data-mark="ok" data-p="${p.id}">Решено верно</button><button class="btn" data-mark="bad" data-p="${p.id}">Повторить позже</button></div>`}</section>`;
 function typeView(id) {
@@ -92,7 +95,8 @@ function typeView(id) {
   show(`<article class="page narrow"><p class="crumb"><a href="#tasks">Задачи</a> · задание ${t.slot} в билете</p><h1>${t.title}</h1>
     <h2>Как решать</h2><div class="txt">${t.algo.join('')}</div><p class="rel">Теория: ${t.theory.map(x => `<a href="#t-${x}">${low(TH[x].title)}</a>`).join('; ')}.</p>
     <h2>Разбор</h2>${probHtml(a[0], true)}
-    <h2>Тренировка</h2><p class="mut">Решите на бумаге, затем открывайте шаги по одному.</p>${a.slice(1).map((p, j) => probHtml(p, false, j + 1)).join('')}
+    <h2>Тренировка</h2><p class="mut">Решите на бумаге, затем открывайте шаги по одному.</p>${training(id).map((p, j) => probHtml(p, false, j + 1)).join('')}
+    ${extra(id).length ? `<h2>Ещё задачи</h2><p class="mut">Их нет в ваших контрольных, они составлены в том же стиле. На отметку о прохождении темы не влияют.</p>${extra(id).map((p, j) => probHtml(p, false, j + 1)).join('')}` : ''}
     <div class="foot"><button class="btn ${isDone('k-' + id) ? 'ok' : 'pri'}" data-typedone="k-${id}">${isDone('k-' + id) ? 'Пройдено ✓ (снять отметку)' : 'Отметить тему пройденной'}</button><nav>${nx ? `<a href="#k-${nx.id}">${nx.title} →</a>` : ''}</nav></div></article>`);
 }
 
@@ -131,7 +135,7 @@ function examView() {
     <ul class="decks"><li><button data-ticket="1"><span>Билет № 1</span><em>пример кафедры</em></button></li><li><button data-ticket="2"><span>Билет № 2</span><em>пример кафедры</em></button></li><li><button data-ticket="r"><span>Случайный билет</span><em>каждый раз новый</em></button></li></ul>
     ${st.exams.length ? `<h2>Ваши результаты</h2><ul class="hist">${[...st.exams].reverse().slice(0, 12).map(e => `<li><span>${nice(e.d)}, ${low(e.n)}</span><i class="bar"><u style="width:${e.s / .4}%"></u></i><b>${e.s} из 40</b>${e.th === undefined ? '' : `<small class="${e.th < THEORY_MIN ? 'low' : ''}">Теория ${e.th} из ${THEORY_TASKS * 5}${e.th < THEORY_MIN ? ', порог не пройден' : ''}</small>`}</li>`).join('')}</ul>` : ''}</div>`);
   const T0 = ex.t0, q = ex.q.map((id, i) => ({ q: `<p>${ex.t ? ex.t[i] : TH[id].title + (i ? '.' : ' (с доказательством).')}</p>`, a: `<div class="brief">${TH[id].brief}</div><p><a href="#t-${id}">Полный ответ</a></p>` })).concat(ex.p.map(id => { const p = PR[id]; return { q: `<p class="src">${TY[p.type].title}</p><div>${p.q}</div>`, a: `${p.fig ? p.fig() : ''}<ol class="sol">${p.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="ans"><b>Ответ:</b> ${p.ans}</div>` }; }));
-  show(`<div class="page narrow"><p class="crumb"><button class="lnk" data-ticket="">Выйти из билета</button></p><div class="exh"><h1>${ex.name}</h1><p id="clock"></p></div>
+  show(`<div class="page narrow"><p class="crumb"><button class="lnk" data-act="askexit">Выйти из билета</button></p><div class="ask" hidden><p>Выйти? Время и баллы этого билета не сохранятся.</p><button class="btn" data-ticket="">Выйти</button><button class="btn pri" data-act="stay">Остаться</button></div><div class="exh"><h1>${ex.name}</h1><p id="clock"></p></div>
     <ol class="tk">${q.map((x, i) => `<li><div class="q">${x.q}</div>${ex.end ? `<details><summary>Решение</summary>${x.a}</details><fieldset class="pts"><legend>Баллы</legend>${[0, 1, 2, 3, 4, 5].map(v => `<label class="seg"><input type="radio" name="s${i}" value="${v}" data-pt="${i}" ${ex.s[i] === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</fieldset>` : ''}</li>`).join('')}</ol>
     ${ex.end ? `<div class="foot"><p class="total">Итого: <b id="sum">${points(ex.s)}</b> из 40</p><p id="thr" role="status">${threshold(ex.s)}</p><button class="btn pri" data-act="saveex">Сохранить результат</button></div>` : '<button class="btn pri big" data-act="endex">Закончить и свериться</button>'}</div>`);
   const clock = () => { const s = Math.floor(((ex && ex.end || Date.now()) - T0) / 1000), e = $('#clock'); if (e) e.textContent = `Прошло ${Math.floor(s / 3600) ? Math.floor(s / 3600) + ' ч ' : ''}${Math.floor(s / 60) % 60} мин`; };
@@ -147,6 +151,12 @@ function syncView() {
 }
 let offline = 'wait';
 const offText = () => ({ wait: 'Сайт ещё не сохранён на этом устройстве. Подождите несколько секунд при включённом интернете.', ok: 'Готово: сайт сохранён на этом устройстве и откроется без интернета.', no: 'По этому адресу сайт работает только с интернетом. Офлайн-режим есть в версии на GitHub Pages.' })[offline];
+const hadSite = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller; // при самой первой установке предлагать обновление не нужно
+if (hadSite) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => { $('#upd').hidden = false; });
+  $('#upd button').addEventListener('click', () => location.reload());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { /* нет сети */ }); });
+}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { offline = 'ok'; const o = $('#off'); if (o) o.textContent = offText(); }).catch(() => { offline = 'no'; }); else offline = 'no';
 
 /* ---- Поиск ---- */
@@ -162,27 +172,29 @@ document.addEventListener('click', e => { if (!e.target.closest('.search') || e.
 let last = '';
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'plan', id = h.slice(2); clearInterval(tick);
+  const pr = h.startsWith('p-') && PR[id]; // ссылка на отдельную задачу
   if (h !== last && h.startsWith('t-') && !last.startsWith('t-')) tab = 'full';
-  const sec = h.startsWith('t-') ? 'theory' : h.startsWith('k-') ? 'tasks' : h; $$('.nav a').forEach(a => a.setAttribute('aria-current', a.hash === '#' + sec ? 'page' : 'false'));
-  if (h.startsWith('t-') && TH[id]) questionView(id); else if (h.startsWith('k-') && TY[id]) typeView(id); else ({ theory: theoryView, tasks: tasksView, cards: cardsView, exam: examView, progress: syncView }[h] || planView)();
-  if (h !== last) scrollTo(0, 0); last = h;
+  const sec = h.startsWith('t-') ? 'theory' : h.startsWith('k-') || pr ? 'tasks' : h; $$('.nav a').forEach(a => a.setAttribute('aria-current', a.hash === '#' + sec ? 'page' : 'false'));
+  if (h.startsWith('t-') && TH[id]) questionView(id); else if (h.startsWith('k-') && TY[id]) typeView(id); else if (pr) typeView(pr.type); else ({ theory: theoryView, tasks: tasksView, cards: cardsView, exam: examView, progress: syncView }[h] || planView)();
+  if (pr) $('#p-' + id).scrollIntoView(); else if (h !== last) scrollTo(0, 0); last = h;
 }
 addEventListener('hashchange', route);
-main.addEventListener('change', e => { const d = e.target.dataset; if (d.done) { if (e.target.checked) st.done[d.done] = 1; else { delete st.done[d.done]; if (d.done.startsWith('k-')) ofType(d.done.slice(2)).forEach(p => delete st.solved[p.id]); } save(); const y = scrollY; planView(); scrollTo(0, y); } if (d.pt) { ex.s[+d.pt] = +e.target.value; keep(); $('#sum').textContent = points(ex.s); $('#thr').innerHTML = threshold(ex.s); } });
+main.addEventListener('change', e => { const d = e.target.dataset; if (d.done) { if (e.target.checked) st.done[d.done] = 1; else { delete st.done[d.done]; if (d.done.startsWith('k-')) training(d.done.slice(2)).forEach(p => delete st.solved[p.id]); } save(); const y = scrollY; planView(); scrollTo(0, y); } if (d.pt) { ex.s[+d.pt] = +e.target.value; keep(); $('#sum').textContent = points(ex.s); $('#thr').innerHTML = threshold(ex.s); } });
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, box = b.closest('.prob');
   if (d.tab) { tab = d.tab; const y = scrollY; route(); scrollTo(0, Math.min(y, $('.tabs').offsetTop - 80)); }
   if (d.know) { const k = 't-' + d.know; if (st.done[k]) delete st.done[k]; else { st.done[k] = 1; if (!st.cards[d.know]) { const n = new Date(); n.setDate(n.getDate() + 1); st.cards[d.know] = { box: 1, due: dstr(n) }; } } save(); const y = scrollY; route(); scrollTo(0, y); }
-  if (d.typedone) { if (isDone(d.typedone)) { delete st.done[d.typedone]; ofType(d.typedone.slice(2)).forEach(p => delete st.solved[p.id]); } else st.done[d.typedone] = 1; save(); const y = scrollY; route(); scrollTo(0, y); }
+  if (d.typedone) { if (isDone(d.typedone)) { delete st.done[d.typedone]; training(d.typedone.slice(2)).forEach(p => delete st.solved[p.id]); } else st.done[d.typedone] = 1; save(); const y = scrollY; route(); scrollTo(0, y); }
   if (d.act === 'step') { const n = $('.reveal .hid'); if (n) { let m = n; do { m.classList.remove('hid'); m = m.matches('h3') ? $('.reveal .hid') : null; } while (m); fit(main); } const more = $('.reveal .hid'); b.textContent = 'Следующий шаг'; if (!more) b.hidden = true; else b.scrollIntoView({ block: 'nearest' }); }
   if (d.act === 'answer') { $('.brief').hidden = false; b.hidden = true; fit(main); }
   if (d.act === 'hint') { const h = $$('.sol li[hidden]', box); if (h[0]) h[0].hidden = false; const n = $$('.sol li', box).length, left = h.length - 1; if (left > 0) b.textContent = `Подсказка: шаг ${n - left + 1} из ${n}`; else { $('.ans', box).hidden = false; $('.acts', box).hidden = true; $('.mark', box).hidden = false; } fit(box); }
   if (d.act === 'all') { $$('.sol li', box).forEach(x => x.hidden = false); $('.ans', box).hidden = false; $('.acts', box).hidden = true; $('.mark', box).hidden = false; const f = $('.fig', box); if (f) f.open = true; fit(box); }
-  if (d.mark) { st.solved[d.p] = d.mark; save(); box.classList.remove('ok', 'bad'); box.classList.add(d.mark); $('.mark span', box).textContent = d.mark === 'ok' ? 'Засчитано.' : 'Отмечено для повторения.'; const tb = $('[data-typedone]'); if (tb && isDone(tb.dataset.typedone)) { tb.textContent = 'Пройдено ✓ (снять отметку)'; tb.className = 'btn ok'; } }
+  if (d.mark) { st.solved[d.p] = d.mark; save(); box.classList.remove('ok', 'bad'); box.classList.add(d.mark); $('.mark span', box).textContent = d.mark === 'ok' ? 'Засчитано.' : 'Добавлено в «Слабые места» на странице «План».'; const tb = $('[data-typedone]'); if (tb && isDone(tb.dataset.typedone)) { tb.textContent = 'Пройдено ✓ (снять отметку)'; tb.className = 'btn ok'; } }
   if (d.deck !== undefined) { group = d.deck; deck = group ? shuffle(pick(group)) : []; cardsView(); scrollTo(0, 0); }
   if (d.act === 'flip') { $('.back').hidden = false; $('.flip').hidden = true; $('.rate').hidden = false; fit(main); }
   if (d.rate) rate(+d.rate);
   if (d.ticket !== undefined) { ex = d.ticket ? { ...(d.ticket === 'r' ? randomTicket() : TICKETS[d.ticket]), t0: Date.now(), end: 0, s: [] } : null; keep(); examView(); scrollTo(0, 0); }
+  if (d.act === 'askexit' || d.act === 'stay') { const q = d.act === 'askexit'; $('.ask').hidden = !q; $('.crumb').hidden = q; $(q ? '[data-act="stay"]' : '[data-act="askexit"]').focus(); }
   if (d.act === 'endex') { ex.end = Date.now(); keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'saveex') { st.exams.push({ d: today(), n: ex.name, s: points(ex.s), th: points(ex.s.slice(0, THEORY_TASKS)) }); ex = null; keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'copy') { const c = $('#code'); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(() => { $('#cmsg').textContent = 'Скопировано'; }).catch(() => { c.select(); $('#cmsg').textContent = 'Выделено, скопируйте вручную'; }); }
