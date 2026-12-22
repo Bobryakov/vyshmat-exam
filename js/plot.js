@@ -34,7 +34,10 @@ function Plot(xr, yr, o = {}) {
     area(a, b, lo, hi, c = 'fill') { return P.poly([...samp(x => [x, lo(x)], a, b), ...samp(x => [x, hi(x)], b, a)], c); },
     areaX(c0, d, l, r, c = 'fill') { return P.poly([...samp(y => [l(y), y], c0, d), ...samp(y => [r(y), y], d, c0)], c); },
     sector(al, be, r1, r2, c = 'fill') { return P.poly([...samp(t => [r1(t) * Math.cos(t), r1(t) * Math.sin(t)], al, be), ...samp(t => [r2(t) * Math.cos(t), r2(t) * Math.sin(t)], be, al)], c); },
-    fn(f, a = xr[0], b = xr[1], c = 'c1') { out.push(`<path class="ln ${c}" d="${path(samp(x => [x, f(x)], a, b, 140))}"/>`); return P; },
+    fn(f, a = xr[0], b = xr[1], c = 'c1') { // там, где f(x) = NaN, линия прерывается
+      let d = '', on = false; samp(x => [x, f(x)], a, b, 280).forEach(p => { if (Number.isNaN(p[1])) { on = false; return; } d += (on ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); on = true; });
+      out.push(`<path class="ln ${c}" d="${d}"/>`); return P;
+    },
     fx(g, a = yr[0], b = yr[1], c = 'c1') { out.push(`<path class="ln ${c}" d="${path(samp(y => [g(y), y], a, b, 140))}"/>`); return P; },
     par(fx, fy, a, b, c = 'c1', arrows = 0) {
       const f = t => [fx(t), fy(t)]; out.push(`<path class="ln ${c}" d="${path(samp(f, a, b, 160))}"/>`);

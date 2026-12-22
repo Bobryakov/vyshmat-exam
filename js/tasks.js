@@ -180,7 +180,7 @@ add('line', 'Билет 1, № 5', T`Вычислить работу силы $\
   T`Прямая: $\dfrac{x-0}{1-0}=\dfrac{y-3}{5-3}\Rightarrow y=2x+3,\ dy=2dx,\ 0\le x\le1$.`,
   T`$\displaystyle A=\int_0^1\big(2(2x+3)-x\big)dx+\big(2(2x+3)+x\big)\cdot2\,dx=\int_0^1(3x+6+10x+12)\,dx$`,
   T`$\displaystyle=\int_0^1(13x+18)\,dx=\frac{13}2+18$`], T`$24{,}5$`,
-  () => Plot([-.6, 1.8], [-.4, 5.5], { eq: false, h: 280, w: 320 }).axes().par(t => t, t => 2 * t + 3, 0, 1, 'c1', 1).dot(0, 3, 'A(0; 3)').dot(1, 5, 'B(1; 5)').svg());
+  () => Plot([-.6, 1.8], [-.4, 5.5], { eq: false, h: 280, w: 320 }).axes().par(t => t, t => 2 * t + 3, 0, 1, 'c1', 1).dot(0, 3, 'A(0; 3)', 10, 16).dot(1, 5, 'B(1; 5)').svg());
 add('line', 'Билет 2, № 5', T`Вычислить работу силы $\vec F=(3y-2x)\vec i+(x+2y)\vec j$ при перемещении точки вдоль параболы $y=5x-2x^2+1$ от $A(0;1)$ до $B(1;4)$.`, [
   T`$dy=(5-4x)dx,\ 0\le x\le1$.`,
   T`$\displaystyle\int P\,dx=\int_0^1\big(3(5x-2x^2+1)-2x\big)dx=\int_0^1(13x-6x^2+3)\,dx=\frac{13}2-2+3=\frac{15}2$`,
@@ -357,10 +357,10 @@ const iv = (a, b, la, lb, ca, cb) => () => { const d = b - a, p = Plot([a - d * 
 add('pow', 'Билет 1, № 8', T`$$\sum_{n=1}^\infty\frac{(x+1)^n}{\sqrt[3]{2n+1}}$$`, [
   T`$\lim\limits_{n\to\infty}\left|\dfrac{u_{n+1}}{u_n}\right|=|x+1|\lim\limits_{n\to\infty}\sqrt[3]{\dfrac{2n+1}{2n+3}}=|x+1|<1\Rightarrow-2<x<0$.`,
   T`$x=0$: $\sum\dfrac1{\sqrt[3]{2n+1}}$ — сравнение с $\sum\frac1{n^{1/3}}$, расходится.`,
-  T`$x=-2$: $\sum\dfrac{(-1)^n}{\sqrt[3]{2n+1}}$ — признак Лейбница выполнен, сходится (условно).`], T`$[-2;0)$`, iv(-2, 0, '−2', '0', 1, 0));
+  T`$x=-2$: $\sum\dfrac{(-1)^n}{\sqrt[3]{2n+1}}$ — признак Лейбница: $\dfrac1{\sqrt[3]{2n+1}}\to0$ и убывает, так как $2n+1$ растёт. Сходится (условно).`], T`$[-2;0)$`, iv(-2, 0, '−2', '0', 1, 0));
 add('pow', 'Билет 2, № 8', T`$$\sum_{n=1}^\infty\frac{(-1)^{n+1}(x-2)^n}{\sqrt{n+11}}$$`, [
   T`$\lim\limits_{n\to\infty}\left|\dfrac{u_{n+1}}{u_n}\right|=|x-2|\lim\limits_{n\to\infty}\sqrt{\dfrac{n+11}{n+12}}=|x-2|<1\Rightarrow1<x<3$.`,
-  T`$x=3$: $\sum\dfrac{(-1)^{n+1}}{\sqrt{n+11}}$ — Лейбниц, сходится.`,
+  T`$x=3$: $\sum\dfrac{(-1)^{n+1}}{\sqrt{n+11}}$ — признак Лейбница: $\dfrac1{\sqrt{n+11}}\to0$ и убывает, так как $n+11$ растёт. Сходится (условно).`,
   T`$x=1$: $\sum\dfrac{(-1)^{n+1}(-1)^n}{\sqrt{n+11}}=-\sum\dfrac1{\sqrt{n+11}}$ — расходится (сравнение с $\sum\frac1{\sqrt n}$).`], T`$(1;3]$`, iv(1, 3, '1', '3', 0, 1));
 add('pow', 'КР3, вариант 1, № 5', T`$$\sum_{n=1}^\infty\frac{(x-7)^{2n}}{4^n\sqrt{n(n+1)}}$$`, [
   T`Степень $2n$: $\lim\limits_{n\to\infty}\left|\dfrac{u_{n+1}}{u_n}\right|=\dfrac{(x-7)^2}4\lim\limits_{n\to\infty}\sqrt{\dfrac n{n+2}}=\dfrac{(x-7)^2}4<1\Rightarrow|x-7|<2\Rightarrow5<x<9$.`,
@@ -368,12 +368,12 @@ add('pow', 'КР3, вариант 1, № 5', T`$$\sum_{n=1}^\infty\frac{(x-7)^{2
 add('pow', 'КР3, вариант 2, № 5', T`$$\sum_{n=1}^\infty\frac{(x+5)^n}{(n+1)\ln(n+1)}$$`, [
   T`$\lim\limits_{n\to\infty}\left|\dfrac{u_{n+1}}{u_n}\right|=|x+5|\lim\limits_{n\to\infty}\dfrac{(n+1)\ln(n+1)}{(n+2)\ln(n+2)}=|x+5|<1\Rightarrow-6<x<-4$.`,
   T`$x=-4$: $\sum\dfrac1{(n+1)\ln(n+1)}$ — интегральный признак: $\ln\ln(x+1)\to\infty$, расходится.`,
-  T`$x=-6$: $\sum\dfrac{(-1)^n}{(n+1)\ln(n+1)}$ — Лейбниц, сходится.`], T`$[-6;-4)$`, iv(-6, -4, '−6', '−4', 1, 0));
+  T`$x=-6$: $\sum\dfrac{(-1)^n}{(n+1)\ln(n+1)}$ — признак Лейбница: $\dfrac1{(n+1)\ln(n+1)}\to0$ и убывает, так как знаменатель растёт. Сходится (условно).`], T`$[-6;-4)$`, iv(-6, -4, '−6', '−4', 1, 0));
 add('pow', 'КР3, вариант 3, № 5', T`$$\sum_{n=1}^\infty\frac{(-1)^n(x-3)^n}{5^n(n+1)}$$`, [
   T`$\lim\limits_{n\to\infty}\left|\dfrac{u_{n+1}}{u_n}\right|=\dfrac{|x-3|}5\lim\limits_{n\to\infty}\dfrac{n+1}{n+2}=\dfrac{|x-3|}5<1\Rightarrow-2<x<8$.`,
-  T`$x=8$: $\sum\dfrac{(-1)^n}{n+1}$ — Лейбниц, сходится.`,
+  T`$x=8$: $\sum\dfrac{(-1)^n}{n+1}$ — признак Лейбница: $\dfrac1{n+1}\to0$ и убывает. Сходится (условно).`,
   T`$x=-2$: $(-1)^n(-5)^n=5^n$, получаем $\sum\dfrac1{n+1}$ — расходится.`], T`$(-2;8]$`, iv(-2, 8, '−2', '8', 0, 1));
 add('pow', 'КР3, вариант 4, № 5', T`$$\sum_{n=1}^\infty\frac{(x+2)^n}{(4n+1)\cdot4^n}$$`, [
   T`$\lim\limits_{n\to\infty}\left|\dfrac{u_{n+1}}{u_n}\right|=\dfrac{|x+2|}4\lim\limits_{n\to\infty}\dfrac{4n+1}{4n+5}=\dfrac{|x+2|}4<1\Rightarrow-6<x<2$.`,
   T`$x=2$: $\sum\dfrac1{4n+1}$ — сравнение с $\sum\frac1n$, расходится.`,
-  T`$x=-6$: $\sum\dfrac{(-1)^n}{4n+1}$ — Лейбниц, сходится.`], T`$[-6;2)$`, iv(-6, 2, '−6', '2', 1, 0));
+  T`$x=-6$: $\sum\dfrac{(-1)^n}{4n+1}$ — признак Лейбница: $\dfrac1{4n+1}\to0$ и убывает. Сходится (условно).`], T`$[-6;2)$`, iv(-6, 2, '−6', '2', 1, 0));

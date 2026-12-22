@@ -15,6 +15,7 @@ const MON = ['января', 'февраля', 'марта', 'апреля', 'м
 const nice = s => { const d = at(s); return d.getDate() + ' ' + MON[d.getMonth()]; };
 const TH = Object.fromEntries(THEORY.map(t => [t.id, t])), PR = Object.fromEntries(PROBLEMS.map(p => [p.id, p])), TY = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const ofType = id => PROBLEMS.filter(p => p.type === id);
+const training = id => ofType(id).slice(1); // первая задача вида разобрана как пример, отметки у неё нет
 
 const { safe, fit, render } = Formulas;
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(main); const h = $('.hero svg'); if (h) h.outerHTML = curve().svg; }, 150); });
@@ -23,7 +24,7 @@ const show = html => { main.innerHTML = safe(html); render(main); };
 /* ---- План ---- */
 const low = s => s[0].toLowerCase() + s.slice(1);
 const item = i => Array.isArray(i) ? { k: i[0], label: i[1], href: i[2] } : i[0] === 't' ? { k: i, label: (TH[i.slice(2)].proof ? 'Доказательство: ' : 'Теория: ') + TH[i.slice(2)].title, href: i } : { k: i, label: 'Задачи: ' + low(TY[i.slice(2)].title), href: i };
-const isDone = k => !!st.done[k] || (k.startsWith('k-') && ofType(k.slice(2)).every(p => st.solved[p.id] === 'ok'));
+const isDone = k => !!st.done[k] || (k.startsWith('k-') && training(k.slice(2)).every(p => st.solved[p.id] === 'ok'));
 const row = i => `<label class="chk ${isDone(i.k) ? 'on' : ''}"><input type="checkbox" data-done="${i.k}" ${isDone(i.k) ? 'checked' : ''}><span>${i.label}</span></label><a class="go" href="#${i.href}" aria-label="Открыть: ${i.label}">Открыть</a>`;
 const rows = a => `<ul class="todo">${a.map(i => `<li>${row(i)}</li>`).join('')}</ul>`;
 function curve() {
@@ -68,7 +69,7 @@ function questionView(id) {
   const body = tab === 'full' ? `${vizHtml(t.viz)}<div class="txt">${t.full}</div>` : tab === 'brief' ? `<p class="mut">Этой записи достаточно для ответа. Перепишите её по памяти, затем сверьте.</p><div class="brief">${t.brief}</div>`
     : `<div class="self"><p>Закройте тетрадь и ${t.proof ? 'запишите формулировку и доказательство' : 'запишите ответ'} по памяти. Потом сверяйтесь.</p>${t.proof ? `<div class="txt reveal">${t.full}</div><p><button class="btn" data-act="step">Показать формулировку</button></p>` : `<div class="brief" hidden>${t.brief}</div><p><button class="btn" data-act="answer">Показать ответ</button></p>`}</div>`;
   show(`<article class="page narrow"><p class="crumb"><a href="#theory">Теория</a> · ${t.proof ? 'с доказательством' : 'без доказательства'}, вопрос ${t.n}</p><h1>${t.title}</h1>
-    <div class="tabs" role="tablist">${[['full', 'Полностью'], ['brief', 'Кратко'], ['self', 'Проверить себя']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
+    <div class="tabs" role="tablist">${[['full', 'Полностью'], ['brief', 'Кратко'], ['self', 'Проверка']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${body}
     ${task.length && tab !== 'self' ? `<p class="rel">Задачи на эту тему: ${task.map(y => `<a href="#k-${y.id}">${low(y.title)}</a>`).join('; ')}.</p>` : ''}
     <p class="mut">Источник: ${t.src}.</p>
@@ -78,21 +79,21 @@ function questionView(id) {
 }
 
 /* ---- Задачи ---- */
-const cnt = id => ofType(id).filter(p => st.solved[p.id] === 'ok').length;
+const cnt = id => training(id).filter(p => st.solved[p.id] === 'ok').length;
 function tasksView() {
   show(`<div class="page"><h1>Задачи</h1><p class="lead">Все задачи взяты из ваших контрольных и двух примеров билета. Сначала алгоритм и разбор, затем тренировка с пошаговыми подсказками.</p>
-  <ol class="types">${TYPES.map(t => { const n = ofType(t.id).length, k = cnt(t.id); return `<li><a href="#k-${t.id}"><span>${t.title}</span><small>в билете № ${t.slot}</small><i class="bar"><u style="width:${100 * k / n}%"></u></i><em>${k} из ${n}</em></a></li>`; }).join('')}</ol></div>`);
+  <ol class="types">${TYPES.map(t => { const n = training(t.id).length, k = cnt(t.id); return `<li><a href="#k-${t.id}"><span>${t.title}</span><small>задание ${t.slot} в билете</small><i class="bar"><u style="width:${100 * k / n}%"></u></i><em>${k} из ${n}</em></a></li>`; }).join('')}</ol></div>`);
 }
 const probHtml = (p, open, n) => `<section class="prob ${st.solved[p.id] || ''}" id="p-${p.id}"><p class="src">${n ? 'Задача ' + n + '. ' : ''}${p.src}</p><div class="q">${p.q}</div>${p.fig ? `<details class="fig" ${open ? 'open' : ''}><summary>Рисунок</summary>${p.fig()}</details>` : ''}
   <ol class="sol">${p.steps.map(s => `<li ${open ? '' : 'hidden'}>${s}</li>`).join('')}</ol><div class="ans" ${open ? '' : 'hidden'}><b>Ответ:</b> ${p.ans}</div>
   ${open ? '' : `<div class="acts"><button class="btn" data-act="hint">Подсказка: шаг 1 из ${p.steps.length}</button><button class="btn" data-act="all">Показать решение</button></div><div class="mark" hidden><span>Получилось?</span><button class="btn" data-mark="ok" data-p="${p.id}">Решено верно</button><button class="btn" data-mark="bad" data-p="${p.id}">Повторить позже</button></div>`}</section>`;
 function typeView(id) {
   const t = TY[id], a = ofType(id), i = TYPES.indexOf(t), nx = TYPES[i + 1];
-  show(`<article class="page narrow"><p class="crumb"><a href="#tasks">Задачи</a> · в билете № ${t.slot}</p><h1>${t.title}</h1>
+  show(`<article class="page narrow"><p class="crumb"><a href="#tasks">Задачи</a> · задание ${t.slot} в билете</p><h1>${t.title}</h1>
     <h2>Как решать</h2><div class="txt">${t.algo.join('')}</div><p class="rel">Теория: ${t.theory.map(x => `<a href="#t-${x}">${low(TH[x].title)}</a>`).join('; ')}.</p>
     <h2>Разбор</h2>${probHtml(a[0], true)}
     <h2>Тренировка</h2><p class="mut">Решите на бумаге, затем открывайте шаги по одному.</p>${a.slice(1).map((p, j) => probHtml(p, false, j + 1)).join('')}
-    <div class="foot"><button class="btn ${isDone('k-' + id) ? 'ok' : 'pri'}" data-typedone="k-${id}">${isDone('k-' + id) ? 'Пройдено ✓' : 'Отметить тему пройденной'}</button><nav>${nx ? `<a href="#k-${nx.id}">${nx.title} →</a>` : ''}</nav></div></article>`);
+    <div class="foot"><button class="btn ${isDone('k-' + id) ? 'ok' : 'pri'}" data-typedone="k-${id}">${isDone('k-' + id) ? 'Пройдено ✓ (снять отметку)' : 'Отметить тему пройденной'}</button><nav>${nx ? `<a href="#k-${nx.id}">${nx.title} →</a>` : ''}</nav></div></article>`);
 }
 
 /* ---- Карточки ---- */
@@ -118,7 +119,7 @@ function rate(r) {
 let ex = st.ex || null, tick; // начатый билет переживает перезагрузку страницы
 const keep = () => { st.ex = ex; save(); };
 const points = a => a.reduce((x, y) => x + (y || 0), 0);
-const threshold = s => { const t = points(s.slice(0, THEORY_TASKS)), ok = t >= THEORY_MIN; return `Теория: <b>${t} из ${THEORY_TASKS * 5}</b>. <span class="${ok ? 'pass' : 'low'}">${ok ? 'Порог пройден.' : `Порог не пройден: нужно минимум ${THEORY_MIN}.`}</span>`; };
+const threshold = s => { const th = s.slice(0, THEORY_TASKS), t = points(th), ok = t >= THEORY_MIN; if (!ok && [...Array(THEORY_TASKS).keys()].some(i => th[i] == null)) return `Поставьте баллы за теорию (задания 1 и 2), чтобы увидеть, пройден ли порог в ${THEORY_MIN} баллов.`; return `Теория: <b>${t} из ${THEORY_TASKS * 5}</b>. <span class="${ok ? 'pass' : 'low'}">${ok ? 'Порог пройден.' : `Порог не пройден: нужно минимум ${THEORY_MIN}.`}</span>`; };
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 function randomTicket() {
   const by = (...ids) => rnd(PROBLEMS.filter(p => ids.includes(p.type) && !(p.type === 'appl' && p.id === 'appl-2'))).id;
@@ -172,12 +173,12 @@ main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, box = b.closest('.prob');
   if (d.tab) { tab = d.tab; const y = scrollY; route(); scrollTo(0, Math.min(y, $('.tabs').offsetTop - 80)); }
   if (d.know) { const k = 't-' + d.know; if (st.done[k]) delete st.done[k]; else { st.done[k] = 1; if (!st.cards[d.know]) { const n = new Date(); n.setDate(n.getDate() + 1); st.cards[d.know] = { box: 1, due: dstr(n) }; } } save(); const y = scrollY; route(); scrollTo(0, y); }
-  if (d.typedone) { if (st.done[d.typedone]) delete st.done[d.typedone]; else st.done[d.typedone] = 1; save(); const y = scrollY; route(); scrollTo(0, y); }
+  if (d.typedone) { if (isDone(d.typedone)) { delete st.done[d.typedone]; ofType(d.typedone.slice(2)).forEach(p => delete st.solved[p.id]); } else st.done[d.typedone] = 1; save(); const y = scrollY; route(); scrollTo(0, y); }
   if (d.act === 'step') { const n = $('.reveal .hid'); if (n) { let m = n; do { m.classList.remove('hid'); m = m.matches('h3') ? $('.reveal .hid') : null; } while (m); fit(main); } const more = $('.reveal .hid'); b.textContent = 'Следующий шаг'; if (!more) b.hidden = true; else b.scrollIntoView({ block: 'nearest' }); }
   if (d.act === 'answer') { $('.brief').hidden = false; b.hidden = true; fit(main); }
   if (d.act === 'hint') { const h = $$('.sol li[hidden]', box); if (h[0]) h[0].hidden = false; const n = $$('.sol li', box).length, left = h.length - 1; if (left > 0) b.textContent = `Подсказка: шаг ${n - left + 1} из ${n}`; else { $('.ans', box).hidden = false; $('.acts', box).hidden = true; $('.mark', box).hidden = false; } fit(box); }
   if (d.act === 'all') { $$('.sol li', box).forEach(x => x.hidden = false); $('.ans', box).hidden = false; $('.acts', box).hidden = true; $('.mark', box).hidden = false; const f = $('.fig', box); if (f) f.open = true; fit(box); }
-  if (d.mark) { st.solved[d.p] = d.mark; save(); box.classList.remove('ok', 'bad'); box.classList.add(d.mark); $('.mark span', box).textContent = d.mark === 'ok' ? 'Засчитано.' : 'Отмечено для повторения.'; const tb = $('[data-typedone]'); if (tb && isDone(tb.dataset.typedone)) { tb.textContent = 'Пройдено ✓'; tb.className = 'btn ok'; } }
+  if (d.mark) { st.solved[d.p] = d.mark; save(); box.classList.remove('ok', 'bad'); box.classList.add(d.mark); $('.mark span', box).textContent = d.mark === 'ok' ? 'Засчитано.' : 'Отмечено для повторения.'; const tb = $('[data-typedone]'); if (tb && isDone(tb.dataset.typedone)) { tb.textContent = 'Пройдено ✓ (снять отметку)'; tb.className = 'btn ok'; } }
   if (d.deck !== undefined) { group = d.deck; deck = group ? shuffle(pick(group)) : []; cardsView(); scrollTo(0, 0); }
   if (d.act === 'flip') { $('.back').hidden = false; $('.flip').hidden = true; $('.rate').hidden = false; fit(main); }
   if (d.rate) rate(+d.rate);
