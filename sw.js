@@ -1,5 +1,5 @@
 // Офлайн-режим: при установке сохраняем все файлы. При изменении сайта поднимите VERSION.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const FILES = [
   './',
   'css/style.css',
