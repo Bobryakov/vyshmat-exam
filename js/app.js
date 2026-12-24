@@ -58,7 +58,7 @@ const tstat = id => st.done['t-' + id] ? 'know' : st.cards[id] ? 'learn' : '';
 function theoryView() {
   const li = t => `<li class="${tstat(t.id)}"><a href="#t-${t.id}"><b>${t.n}</b><span>${t.title}</span>${tstat(t.id) === 'know' ? '<em>знаю</em>' : ''}</a></li>`;
   const sec = (name, pr) => { const a = THEORY.filter(t => !!t.proof === pr), k = a.filter(t => st.done['t-' + t.id]).length; return `<section><h2>${name}</h2><p class="mut">Знаю ${k} из ${a.length}</p>${['int', 'ser'].map(p => `<h3>${p === 'int' ? 'Интегралы функций многих переменных' : 'Ряды'}</h3><ol class="qs">${a.filter(t => t.part === p).map(li).join('')}</ol>`).join('')}</section>`; };
-  show(`<div class="page"><h1>Теория</h1><p class="lead">27 вопросов из перечня. В каждом полный ответ с пояснениями, краткая запись для запоминания и самопроверка.</p><p class="rule"><b>Без теории экзамен не сдать.</b> В билете два теоретических вопроса, и за них нужно набрать минимум половину баллов: ${THEORY_MIN} из ${THEORY_TASKS * 5}.</p><div class="two">${sec('С доказательством', true)}${sec('Без доказательства', false)}</div></div>`);
+  show(`<div class="page"><h1>Теория</h1><p class="lead">27 вопросов из перечня. В каждом полный ответ с пояснениями, краткая запись для запоминания и самопроверка.</p><p class="rule"><b>Без теории экзамен не сдать.</b> В билете два вопроса с доказательством по ${MAX_PT} баллов, и за них нужно набрать минимум ${PARTS[0].min} из ${PARTS[0].max}. Остальные 17 вопросов в билет не входят, но их могут спросить на собеседовании.</p><div class="two">${sec('С доказательством: в билете', true)}${sec('Без доказательства: на собеседовании', false)}</div></div>`);
 }
 function vizHtml(v) { return `<figure class="viz" data-viz="${v}"><div class="pic"></div><figcaption aria-live="polite"></figcaption><div class="ctl">${VIZ[v].ctl.map(c => c.opts ? `<fieldset><legend>${c.label}</legend>${c.opts.map((o, i) => `<label class="seg"><input type="radio" name="${v}-${c.k}" value="${o[0]}" data-k="${c.k}" ${i ? '' : 'checked'}><span>${o[1]}</span></label>`).join('')}</fieldset>` : `<label class="rg"><span>${c.label}: <output>${String(c.val).replace('.', ',')}</output></span><input type="range" id="${v}-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"></label>`).join('')}</div></figure>`; }
 function vizRun(root) {
@@ -84,15 +84,15 @@ function questionView(id) {
 /* ---- Задачи ---- */
 const cnt = id => training(id).filter(p => st.solved[p.id] === 'ok').length;
 function tasksView() {
-  show(`<div class="page"><h1>Задачи</h1><p class="lead">Основные задачи взяты из ваших контрольных и двух примеров билета. Для двойных интегралов и формулы Грина есть ещё дополнительные, в том же стиле. Сначала алгоритм и разбор, затем тренировка с пошаговыми подсказками.</p>
-  <ol class="types">${TYPES.map(t => { const n = training(t.id).length, k = cnt(t.id); return `<li><a href="#k-${t.id}"><span>${t.title}</span><small>задание ${t.slot} в билете</small><i class="bar"><u style="width:${100 * k / n}%"></u></i><em>${k} из ${n}</em></a></li>`; }).join('')}</ol></div>`);
+  show(`<div class="page"><h1>Задачи</h1><p class="lead">В билете три задачи. В образце кафедры это двойной интеграл, криволинейный интеграл и ряд, по нему и указаны номера заданий. Основные задачи взяты из ваших контрольных, образца билета и двух прежних примеров. Для двойных интегралов и формулы Грина есть ещё дополнительные, в том же стиле. Сначала алгоритм и разбор, затем тренировка с пошаговыми подсказками.</p>
+  <ol class="types">${TYPES.map(t => { const n = training(t.id).length, k = cnt(t.id); return `<li><a href="#k-${t.id}"><span>${t.title}</span><small>вероятно, задание ${t.slot} в билете</small><i class="bar"><u style="width:${100 * k / n}%"></u></i><em>${k} из ${n}</em></a></li>`; }).join('')}</ol></div>`);
 }
 const probHtml = (p, open, n) => `<section class="prob ${st.solved[p.id] || ''}" id="p-${p.id}"><p class="src">${p.extra ? 'Дополнительная задача ' + n : n ? 'Задача ' + n + '. ' : ''}${p.extra ? '' : p.src}</p><div class="q">${p.q}</div>${p.fig ? `<details class="fig" ${open ? 'open' : ''}><summary>Рисунок</summary>${p.fig()}</details>` : ''}
   <ol class="sol">${p.steps.map(s => `<li ${open ? '' : 'hidden'}>${s}</li>`).join('')}</ol><div class="ans" ${open ? '' : 'hidden'}><b>Ответ:</b> ${p.ans}</div>
   ${open ? '' : `<div class="acts"><button class="btn" data-act="hint">Подсказка: шаг 1 из ${p.steps.length}</button><button class="btn" data-act="all">Показать решение</button></div><div class="mark" hidden><span>Получилось?</span><button class="btn" data-mark="ok" data-p="${p.id}">Решено верно</button><button class="btn" data-mark="bad" data-p="${p.id}">Повторить позже</button></div>`}</section>`;
 function typeView(id) {
   const t = TY[id], a = ofType(id), i = TYPES.indexOf(t), nx = TYPES[i + 1];
-  show(`<article class="page narrow"><p class="crumb"><a href="#tasks">Задачи</a> · задание ${t.slot} в билете</p><h1>${t.title}</h1>
+  show(`<article class="page narrow"><p class="crumb"><a href="#tasks">Задачи</a> · вероятно, задание ${t.slot} в билете</p><h1>${t.title}</h1>
     <h2>Как решать</h2><div class="txt">${t.algo.join('')}</div><p class="rel">Теория: ${t.theory.map(x => `<a href="#t-${x}">${low(TH[x].title)}</a>`).join('; ')}.</p>
     <h2>Разбор</h2>${probHtml(a[0], true)}
     <h2>Тренировка</h2><p class="mut">Решите на бумаге, затем открывайте шаги по одному.</p>${training(id).map((p, j) => probHtml(p, false, j + 1)).join('')}
@@ -120,25 +120,36 @@ function rate(r) {
 }
 
 /* ---- Билеты ---- */
-let ex = st.ex || null, tick; // начатый билет переживает перезагрузку страницы
+let ex = st.ex && st.ex.p.length === 3 ? st.ex : null, tick; // начатый билет переживает перезагрузку страницы; билеты старого формата (8 заданий) не продолжаем
 const keep = () => { st.ex = ex; save(); };
 const points = a => a.reduce((x, y) => x + (y || 0), 0);
-const threshold = s => { const th = s.slice(0, THEORY_TASKS), t = points(th), ok = t >= THEORY_MIN; if (!ok && [...Array(THEORY_TASKS).keys()].some(i => th[i] == null)) return `Поставьте баллы за теорию (задания 1 и 2), чтобы увидеть, пройден ли порог в ${THEORY_MIN} баллов.`; return `Теория: <b>${t} из ${THEORY_TASKS * 5}</b>. <span class="${ok ? 'pass' : 'low'}">${ok ? 'Порог пройден.' : `Порог не пройден: нужно минимум ${THEORY_MIN}.`}</span>`; };
+const part = (s, p) => points(s.slice(p.from, p.to));
+const threshold = s => PARTS.map(p => { const t = part(s, p), ok = t >= p.min, all = [...Array(p.to - p.from).keys()].every(i => s[p.from + i] != null); return `<span>${p.name}: <b>${t} из ${p.max}</b>. ${ok ? '<span class="pass">Порог пройден.</span>' : all ? `<span class="low">Порог не пройден: нужно минимум ${p.min}.</span>` : `Порог ${p.min}, поставьте баллы за все задания.`}</span>`; }).join('');
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 function randomTicket() {
-  const by = (...ids) => rnd(PROBLEMS.filter(p => ids.includes(p.type) && !(p.type === 'appl' && p.id === 'appl-2'))).id;
-  return { name: 'Случайный билет', q: [rnd(THEORY.filter(t => t.proof)).id, rnd(THEORY.filter(t => !t.proof)).id], p: [by('order'), by('dec', 'pol', 'area', 'appl'), by('line'), by('green', 'free'), by('num', 'abs'), by('pow')] };
+  const by = (...ids) => rnd(PROBLEMS.filter(p => ids.includes(p.type) && !(p.type === 'appl' && p.id === 'appl-2'))).id, proof = part => rnd(THEORY.filter(t => t.proof && t.part === part)).id;
+  return { name: 'Случайный билет', q: [proof('int'), proof('ser')], p: [by('order', 'dec', 'pol', 'area', 'appl'), by('line', 'green', 'free'), by('num', 'abs', 'pow')] };
 }
+const RULES = `<details class="rules"><summary>Как проходит экзамен</summary><ol>
+  <li>Начало в 10:00 или 14:00, по расписанию группы. С собой зачётка или студенческий. Телефон и другие гаджеты должны лежать выключенными в сумке: за гаджет при себе удаляют с неудовлетворительной оценкой.</li>
+  <li>Получив билет, можно 5 минут смотреть <b>свой рукописный конспект лекций</b>. Писать в это время нельзя, потом конспект сдают.</li>
+  <li>До 45 минут на два вопроса с доказательством, после чего листы собирают.</li>
+  <li>До 45 минут на три задачи.</li>
+  <li>Собеседование после проверки. Могут попросить пояснить написанное, дать ещё пример или задать вопрос из общего списка, в том числе из вопросов без доказательства. Баллы после беседы могут и повысить, и понизить.</li></ol>
+  <p>Нужны оба порога: ${PARTS[0].min} из ${PARTS[0].max} за теорию и ${PARTS[1].min} из ${PARTS[1].max} за задачи. Например, 4 + 16 или 14 + 6 — это «неудовлетворительно», хотя в сумме 20.</p>
+  <p>Оценка считается по сумме баллов за семестр и экзамен: 50–69 «удовлетворительно», 70–84 «хорошо», 85–100 «отлично».</p>
+  <p class="mut">Источник: правила кафедры, файл от октября 2025 года. На консультации уточните, не изменились ли они.</p></details>`;
+const failed = e => e.th < PARTS[0].min || e.pr < PARTS[1].min;
 function examView() {
   clearInterval(tick);
-  if (!ex) return show(`<div class="page narrow"><h1>Пробный билет</h1><p class="lead">Восемь заданий, как в присланных примерах: доказательство, вопрос без доказательства и шесть задач. Решайте на бумаге, потом сверьтесь и поставьте себе от 0 до 5 баллов за каждое задание, всего 40.</p><p class="rule"><b>Порог по теории.</b> Чтобы сдать, за два теоретических вопроса нужно набрать минимум ${THEORY_MIN} баллов из ${THEORY_TASKS * 5}. Задачи этот порог не заменяют.</p>
-    <ul class="decks"><li><button data-ticket="1"><span>Билет № 1</span><em>пример кафедры</em></button></li><li><button data-ticket="2"><span>Билет № 2</span><em>пример кафедры</em></button></li><li><button data-ticket="r"><span>Случайный билет</span><em>каждый раз новый</em></button></li></ul>
-    ${st.exams.length ? `<h2>Ваши результаты</h2><ul class="hist">${[...st.exams].reverse().slice(0, 12).map(e => `<li><span>${nice(e.d)}, ${low(e.n)}</span><i class="bar"><u style="width:${e.s / .4}%"></u></i><b>${e.s} из 40</b>${e.th === undefined ? '' : `<small class="${e.th < THEORY_MIN ? 'low' : ''}">Теория ${e.th} из ${THEORY_TASKS * 5}${e.th < THEORY_MIN ? ', порог не пройден' : ''}</small>`}</li>`).join('')}</ul>` : ''}</div>`);
-  const T0 = ex.t0, q = ex.q.map((id, i) => ({ q: `<p>${ex.t ? ex.t[i] : TH[id].title + (i ? '.' : ' (с доказательством).')}</p>`, a: `<div class="brief">${TH[id].brief}</div><p><a href="#t-${id}">Полный ответ</a></p>` })).concat(ex.p.map(id => { const p = PR[id]; return { q: `<p class="src">${TY[p.type].title}</p><div>${p.q}</div>`, a: `${p.fig ? p.fig() : ''}<ol class="sol">${p.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="ans"><b>Ответ:</b> ${p.ans}</div>` }; }));
+  if (!ex) return show(`<div class="page narrow"><h1>Пробный билет</h1><p class="lead">Пять заданий, как в образце кафедры: два вопроса с доказательством и три задачи. На теорию 45 минут, на задачи ещё 45. Решайте на бумаге, потом сверьтесь и поставьте себе от 0 до ${MAX_PT} баллов за каждое задание, всего 40.</p><p class="rule"><b>Два порога.</b> Чтобы сдать, нужно минимум ${PARTS[0].min} баллов из ${PARTS[0].max} за теорию и минимум ${PARTS[1].min} из ${PARTS[1].max} за задачи. Одна часть другую не заменяет.</p>${RULES}
+    <ul class="decks">${Object.entries(TICKETS).map(([k, t]) => `<li><button data-ticket="${k}"><span>${t.name}</span><em>${t.from}</em></button></li>`).join('')}<li><button data-ticket="r"><span>Случайный билет</span><em>каждый раз новый</em></button></li></ul>
+    ${st.exams.length ? `<h2>Ваши результаты</h2><ul class="hist">${[...st.exams].reverse().slice(0, 12).map(e => `<li><span>${nice(e.d)}, ${low(e.n)}</span><i class="bar"><u style="width:${e.s / .4}%"></u></i><b>${e.s} из 40</b>${e.pr === undefined ? '<small>Старый формат: 8 заданий по 5 баллов</small>' : `<small class="${failed(e) ? 'low' : ''}">Теория ${e.th} из ${PARTS[0].max}, задачи ${e.pr} из ${PARTS[1].max}${failed(e) ? ', порог не пройден' : ''}</small>`}</li>`).join('')}</ul>` : ''}</div>`);
+  const T0 = ex.t0, q = ex.q.map((id, i) => ({ q: `<p>${ex.t ? ex.t[i] : TH[id].title + ' (с доказательством).'}</p>`, a: `<div class="brief">${TH[id].brief}</div><p><a href="#t-${id}">Полный ответ</a></p>` })).concat(ex.p.map(id => { const p = PR[id]; return { q: `<p class="src">${TY[p.type].title}</p><div>${p.q}</div>`, a: `${p.fig ? p.fig() : ''}<ol class="sol">${p.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="ans"><b>Ответ:</b> ${p.ans}</div>` }; }));
   show(`<div class="page narrow"><p class="crumb"><button class="lnk" data-act="askexit">Выйти из билета</button></p><div class="ask" hidden><p>Выйти? Время и баллы этого билета не сохранятся.</p><button class="btn" data-ticket="">Выйти</button><button class="btn pri" data-act="stay">Остаться</button></div><div class="exh"><h1>${ex.name}</h1><p id="clock"></p></div>
-    <ol class="tk">${q.map((x, i) => `<li><div class="q">${x.q}</div>${ex.end ? `<details><summary>Решение</summary>${x.a}</details><fieldset class="pts"><legend>Баллы</legend>${[0, 1, 2, 3, 4, 5].map(v => `<label class="seg"><input type="radio" name="s${i}" value="${v}" data-pt="${i}" ${ex.s[i] === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</fieldset>` : ''}</li>`).join('')}</ol>
+    <ol class="tk">${q.map((x, i) => `<li><div class="q">${x.q}</div>${ex.end ? `<details><summary>Решение</summary>${x.a}</details><fieldset class="pts"><legend>Баллы</legend>${[...Array(MAX_PT + 1).keys()].map(v => `<label class="seg"><input type="radio" name="s${i}" value="${v}" data-pt="${i}" ${ex.s[i] === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</fieldset>` : ''}</li>`).join('')}</ol>
     ${ex.end ? `<div class="foot"><p class="total">Итого: <b id="sum">${points(ex.s)}</b> из 40</p><p id="thr" role="status">${threshold(ex.s)}</p><button class="btn pri" data-act="saveex">Сохранить результат</button></div>` : '<button class="btn pri big" data-act="endex">Закончить и свериться</button>'}</div>`);
-  const clock = () => { const s = Math.floor(((ex && ex.end || Date.now()) - T0) / 1000), e = $('#clock'); if (e) e.textContent = `Прошло ${Math.floor(s / 3600) ? Math.floor(s / 3600) + ' ч ' : ''}${Math.floor(s / 60) % 60} мин`; };
+  const clock = () => { const s = Math.floor(((ex && ex.end || Date.now()) - T0) / 1000), e = $('#clock'); if (e) e.textContent = `Прошло ${Math.floor(s / 60)} мин из ${EXAM_MIN}`; };
   clock(); if (!ex.end) tick = setInterval(clock, 5000);
 }
 
@@ -196,7 +207,7 @@ main.addEventListener('click', e => {
   if (d.ticket !== undefined) { ex = d.ticket ? { ...(d.ticket === 'r' ? randomTicket() : TICKETS[d.ticket]), t0: Date.now(), end: 0, s: [] } : null; keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'askexit' || d.act === 'stay') { const q = d.act === 'askexit'; $('.ask').hidden = !q; $('.crumb').hidden = q; $(q ? '[data-act="stay"]' : '[data-act="askexit"]').focus(); }
   if (d.act === 'endex') { ex.end = Date.now(); keep(); examView(); scrollTo(0, 0); }
-  if (d.act === 'saveex') { st.exams.push({ d: today(), n: ex.name, s: points(ex.s), th: points(ex.s.slice(0, THEORY_TASKS)) }); ex = null; keep(); examView(); scrollTo(0, 0); }
+  if (d.act === 'saveex') { st.exams.push({ d: today(), n: ex.name, s: points(ex.s), th: part(ex.s, PARTS[0]), pr: part(ex.s, PARTS[1]) }); ex = null; keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'copy') { const c = $('#code'); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(() => { $('#cmsg').textContent = 'Скопировано'; }).catch(() => { c.select(); $('#cmsg').textContent = 'Выделено, скопируйте вручную'; }); }
   if (d.act === 'merge') { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#incode').value.trim())))); if (!o.done) throw 0; Object.assign(st.done, o.done); for (const k in o.solved) if (st.solved[k] !== 'ok') st.solved[k] = o.solved[k]; for (const k in o.cards) if (!st.cards[k] || o.cards[k].due > st.cards[k].due) st.cards[k] = o.cards[k]; const seen = new Set(st.exams.map(x => JSON.stringify(x))); (o.exams || []).forEach(x => seen.has(JSON.stringify(x)) || st.exams.push(x)); save(); $('#imsg').textContent = 'Прогресс добавлен'; $('#code').value = btoa(unescape(encodeURIComponent(JSON.stringify(st)))); } catch (err) { $('#imsg').textContent = 'Код не подошёл. Скопируйте его целиком.'; } }
 });

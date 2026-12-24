@@ -54,7 +54,7 @@ THEORY.push({
       step(T`Извлечём корень (все части положительны): $$\frac{\sqrt\pi}2\sqrt{1-e^{-R^2}}<\int_0^R e^{-x^2}dx<\frac{\sqrt\pi}2\sqrt{1-e^{-2R^2}}.$$`),
       step(T`При $R\to\infty$ обе крайние части стремятся к $\frac{\sqrt\pi}2$, поэтому $$\int_0^{+\infty}e^{-x^2}dx=\lim_{R\to\infty}\int_0^R e^{-x^2}dx=\frac{\sqrt\pi}2.$$`, T`теорема о пределе трёх функций (о «двух милиционерах»).`)
     ), `<p class="qed">Что и требовалось доказать.</p>`,
-    note(T`Из чётности функции: $\displaystyle\int_{-\infty}^{+\infty}e^{-x^2}dx=\sqrt\pi$.`, 'Следствие')
+    note(T`Функция $e^{-x^2}$ чётная, поэтому $$\int_{-\infty}^{+\infty}e^{-x^2}dx=2\int_0^{+\infty}e^{-x^2}dx=\sqrt\pi.$$ В конспекте 2025 года теорема сформулирована именно так, по всей оси. Вывод тот же, в конце добавьте эту строку.`, 'По всей оси')
   ].join(''),
   brief: T`$$\int_0^{\infty}e^{-x^2}dx=\frac{\sqrt\pi}2$$ <p><b>Вывод.</b> $x,y\ge0$: $\ D_1: x^2+y^2\le R^2;\ \ D_2: [0;R]\times[0;R];\ \ D_3: x^2+y^2\le 2R^2$</p>
     $$\begin{aligned}&1)\ \iint_{D_1}e^{-(x^2+y^2)}dxdy=\int_0^{\pi/2}\!\!d\varphi\int_0^R\! e^{-\rho^2}\rho d\rho=\tfrac\pi2\big(-\tfrac12e^{-\rho^2}\big)\big|_0^R=\tfrac\pi4(1-e^{-R^2})\\
@@ -62,7 +62,8 @@ THEORY.push({
     &3)\ \iint_{D_3}=\tfrac\pi4(1-e^{-2R^2})\ \ (R\to R\sqrt2)\\
     &4)\ D_1\subset D_2\subset D_3,\ e^{-(x^2+y^2)}>0\Rightarrow\iint_{D_1}<\iint_{D_2}<\iint_{D_3}\\
     &5)\ \tfrac{\sqrt\pi}2\sqrt{1-e^{-R^2}}<\int_0^R\! e^{-x^2}dx<\tfrac{\sqrt\pi}2\sqrt{1-e^{-2R^2}}\\
-    &6)\ R\to\infty:\ \text{края}\to\tfrac{\sqrt\pi}2\ \Rightarrow\ \int_0^\infty e^{-x^2}dx=\tfrac{\sqrt\pi}2\ \text{(т. о трёх функциях)}\ \blacksquare\end{aligned}$$`
+    &6)\ R\to\infty:\ \text{края}\to\tfrac{\sqrt\pi}2\ \Rightarrow\ \int_0^\infty e^{-x^2}dx=\tfrac{\sqrt\pi}2\ \text{(т. о трёх функциях)}\ \blacksquare\end{aligned}$$
+    <p>По всей оси ($e^{-x^2}$ чётная): $\ \int_{-\infty}^{+\infty}e^{-x^2}dx=2\cdot\frac{\sqrt\pi}2=\sqrt\pi$.</p>`
 });
 
 THEORY.push({
@@ -149,7 +150,7 @@ THEORY.push({
       <li>Масса пластинки с плотностью $\gamma(x;y)$: $M=\iint_D\gamma\,dxdy$.</li>
       <li>Статические моменты: $M_x=\iint_D y\gamma\,dxdy,\ M_y=\iint_D x\gamma\,dxdy$.</li>
       <li>Центр тяжести: $x_0=\dfrac{M_y}{M},\ y_0=\dfrac{M_x}{M}$.</li></ol>`,
-    note(T`В примере билета № 2 вопрос звучит так: «Формула для вычисления площади области $D:\ a\le x\le b,\ y_1(x)\le y\le y_2(x)$». Ответ — первый пункт приложений.`, 'Как спрашивают')
+    note(T`В прежнем примере билета вопрос звучал так: «Формула для вычисления площади области $D:\ a\le x\le b,\ y_1(x)\le y\le y_2(x)$». Ответ — первый пункт приложений.`, 'Как спрашивают')
   ].join(''),
   brief: T`<p>$D=\bigcup D_i$, $\Delta S_i$ — площади, $M_i(x_i;y_i)\in D_i$</p>$$\iint_D f\,dxdy=\lim_{\substack{n\to\infty\\\max\Delta S_i\to0}}\sum_{i=1}^n f(x_i;y_i)\Delta S_i,\quad\exists\text{ и не зависит от разбиения и выбора }M_i$$
     <p>$f\in C(D)$, $D$ замкн. $\Rightarrow\exists\iint_D f$.</p>
