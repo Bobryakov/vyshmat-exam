@@ -5,7 +5,7 @@ const main = $('#main'), KEY = 'vyshmat';
 const blank = () => ({ done: {}, solved: {}, cards: {}, exams: [] });
 let st = blank();
 try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* хранилище недоступно */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* без сохранения */ } };
+const save = () => { track(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* без сохранения */ } };
 const dstr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const today = () => dstr(new Date());
 const at = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -31,14 +31,32 @@ const isDone = k => !!st.done[k] || (k.startsWith('k-') && training(k.slice(2)).
 const row = i => `<label class="chk ${isDone(i.k) ? 'on' : ''}"><input type="checkbox" data-done="${i.k}" ${isDone(i.k) ? 'checked' : ''}><span>${i.label}</span></label><a class="go" href="#${i.href}" aria-label="Открыть: ${i.label}">Открыть</a>`;
 const uses = id => USES[id] ? `Опирается на: ${USES[id].map(([k, s]) => `<a href="#t-${k}">${s}</a>`).join(', ')}.` : '';
 const rows = a => `<ul class="todo">${a.map(i => `<li>${row(i)}${i.k[0] === 't' && uses(i.k.slice(2)) ? `<small class="uses">${uses(i.k.slice(2))}</small>` : ''}</li>`).join('')}</ul>`;
+// Отметить или снять весь вид задач. Прежние отметки запоминаются: случайное нажатие их не сотрёт
+function setType(id, on) {
+  const a = ofType(id).slice(1), k = 'k-' + id; st.prev = st.prev || {};
+  if (on) { st.prev[id] = Object.fromEntries(a.filter(p => st.solved[p.id]).map(p => [p.id, st.solved[p.id]])); st.done[k] = 1; a.forEach(p => st.solved[p.id] = 'ok'); }
+  else { delete st.done[k]; (st.prev[id] ? a : training(id)).forEach(p => delete st.solved[p.id]); Object.assign(st.solved, st.prev[id]); delete st.prev[id]; }
+}
+// st.days: в какой день выполнен каждый пункт плана, по этим датам строится линия «вы»
+function track() {
+  const first = !st.days, td = today();
+  if (first) { st.days = {}; TYPES.forEach(t => { if (!st.done['k-' + t.id]) return; const bad = weak().filter(p => p.type === t.id); setType(t.id, true); bad.forEach(p => st.solved[p.id] = 'bad'); }); }
+  PLAN.forEach(d => d[2].map(item).forEach(({ k }) => { if (!isDone(k)) delete st.days[k]; else if (!st.days[k]) st.days[k] = first && d[0] < td ? d[0] : td; }));
+}
 function curve() {
-  const W = Math.max(320, main.clientWidth), H = 230, l = 20, r = 20, b = 30, t = 24, n = PLAN.length, X = i => l + (W - l - r) * i / n, all = PLAN.reduce((s, d) => s + d[2].length, 0), Y = v => H - b - (H - b - t) * v / all;
-  let s = 0; const plan = [[0, 0]]; PLAN.forEach((d, i) => { s += d[2].length; plan.push([i + 1, s]); });
-  const done = PLAN.flatMap(d => d[2]).map(item).filter(i => isDone(i.k)).length, dn = Math.max(0, Math.min(n, gap(PLAN[0][0], today()) + 1));
+  const W = Math.max(320, main.clientWidth), H = 230, l = 20, r = 20, b = 30, t = 28, n = PLAN.length, X = i => l + (W - l - r) * i / n, all = PLAN.reduce((s, d) => s + d[2].length, 0), Y = v => H - b - (H - b - t) * v / all;
+  // Точка дня стоит ровно над его датой: день i находится в i + .5
+  let s = 0; const plan = [[0, 0], ...PLAN.map((d, i) => [i + .5, s += d[2].length])];
+  const dates = PLAN.flatMap(d => d[2]).map(item).filter(i => isDone(i.k)).map(i => st.days[i.k]), done = dates.length, now = Math.min(n - 1, gap(PLAN[0][0], today()));
+  const me = [[0, 0]]; for (let i = 0; i <= now; i++) me.push([i + .5, i === now ? done : dates.filter(x => x <= PLAN[i][0]).length]);
   const pth = a => 'M' + a.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L');
   let g = ''; for (let x = 0; x <= W; x += 19) g += `<path class="bg" d="M${x} 0V${H}"/>`; for (let y = 1; y <= H; y += 19) g += `<path class="bg" d="M0 ${y}H${W}"/>`;
-  const lab = PLAN.map((d, i) => i % 4 === 0 || i === n - 1 ? `<text x="${X(i + .5)}" y="${H - 9}" text-anchor="middle">${at(d[0]).getDate()}.${String(at(d[0]).getMonth() + 1).padStart(2, '0')}</text>` : '').join('');
-  return { all, done, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="График подготовки: выполнено ${done} из ${all}">${g}<path class="pa" d="${pth(plan)}L${X(n)} ${Y(0)}Z"/><path class="pl" d="${pth(plan)}"/><path class="me" d="M${X(0)} ${Y(0)}L${X(Math.max(dn, .15))} ${Y(done)}"/><circle class="md" cx="${X(Math.max(dn, .15))}" cy="${Y(done)}" r="7"/>${lab}<text class="hl" x="${X(n) - 4}" y="${Y(all) - 8}" text-anchor="end">план</text><text class="hl" x="${X(Math.max(dn, .15)) - 6}" y="${Y(done) + (done > all * .8 ? 24 : -14)}">вы</text></svg>` };
+  const lab = PLAN.map((d, i) => i % 4 === 0 && i < n - 2 || i === n - 1 ? `<text x="${X(i + .5)}" y="${H - 9}" text-anchor="middle">${at(d[0]).getDate()}.${String(at(d[0]).getMonth() + 1).padStart(2, '0')}</text>` : '').join('');
+  // Подпись «вы»: над линией, если план выполнен, иначе под ней
+  const [mx, my] = me[me.length - 1], px = X(mx), py = Y(my), ahead = now < 0 || done >= plan[now + 1][1], right = !ahead && px < W - 60;
+  const you = `<text class="hl" x="${px + (right ? 13 : -9)}" y="${py + (ahead ? -9 : right ? 5 : 22)}" text-anchor="${right || px < 40 && ahead ? 'start' : 'end'}">вы</text>`;
+  const pi = now > n - 6 ? 9 : n, name = `<text class="hl" x="${X(plan[pi][0])}" y="${Y(plan[pi][1]) + 26}" text-anchor="end">план</text>`;
+  return { all, done, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="График подготовки: выполнено ${done} из ${all}">${g}<path class="pa" d="${pth(plan)}L${X(n - .5)} ${Y(0)}Z"/><path class="pl" d="${pth(plan)}"/><path class="me" d="${pth(me)}"/><circle class="md" cx="${px}" cy="${py}" r="7"/>${lab}${name}${you}</svg>` };
 }
 function planView() {
   const td = today(), left = gap(td, EXAM_DAY), c = curve(), cur = PLAN.find(d => d[0] === td), late = PLAN.filter(d => d[0] < td).flatMap(d => d[2]).map(item).filter(i => !isDone(i.k)), next = PLAN.find(d => d[0] > td);
@@ -99,7 +117,7 @@ function typeView(id) {
     <h2>Разбор</h2>${probHtml(a[0], true)}
     <h2>Тренировка</h2><p class="mut">Решите на бумаге, затем открывайте шаги по одному.</p>${training(id).map((p, j) => probHtml(p, false, j + 1)).join('')}
     ${extra(id).length ? `<h2>Ещё задачи</h2><p class="mut">Здесь задачи из образца билета и задачи, составленные в том же стиле. На отметку о прохождении темы не влияют.</p>${extra(id).map((p, j) => probHtml(p, false, j + 1)).join('')}` : ''}
-    <div class="foot"><button class="btn ${isDone('k-' + id) ? 'ok' : 'pri'}" data-typedone="k-${id}">${isDone('k-' + id) ? 'Пройдено ✓ (снять отметку)' : 'Отметить тему пройденной'}</button><nav>${nx ? `<a href="#k-${nx.id}">${nx.title} →</a>` : ''}</nav></div></article>`);
+    <div class="foot"><button class="btn ${isDone('k-' + id) ? 'ok' : 'pri'}" data-typedone="k-${id}">${isDone('k-' + id) ? 'Пройдено ✓ (снять отметку)' : 'Отметить все задачи пройденными'}</button><nav>${nx ? `<a href="#k-${nx.id}">${nx.title} →</a>` : ''}</nav></div></article>`);
 }
 
 /* ---- Карточки ---- */
@@ -192,12 +210,12 @@ function route() {
   if (pr) $('#p-' + id).scrollIntoView(); else if (h !== last) scrollTo(0, 0); last = h;
 }
 addEventListener('hashchange', route);
-main.addEventListener('change', e => { const d = e.target.dataset; if (d.done) { if (e.target.checked) st.done[d.done] = 1; else { delete st.done[d.done]; if (d.done.startsWith('k-')) training(d.done.slice(2)).forEach(p => delete st.solved[p.id]); } save(); const y = scrollY; planView(); scrollTo(0, y); } if (d.pt) { ex.s[+d.pt] = +e.target.value; keep(); $('#sum').textContent = points(ex.s); $('#thr').innerHTML = threshold(ex.s); } });
+main.addEventListener('change', e => { const d = e.target.dataset; if (d.done) { if (d.done.startsWith('k-')) setType(d.done.slice(2), e.target.checked); else if (e.target.checked) st.done[d.done] = 1; else delete st.done[d.done]; save(); const y = scrollY; planView(); scrollTo(0, y); } if (d.pt) { ex.s[+d.pt] = +e.target.value; keep(); $('#sum').textContent = points(ex.s); $('#thr').innerHTML = threshold(ex.s); } });
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, box = b.closest('.prob');
   if (d.tab) { tab = d.tab; const y = scrollY; route(); scrollTo(0, Math.min(y, $('.tabs').offsetTop - 80)); }
   if (d.know) { const k = 't-' + d.know; if (st.done[k]) delete st.done[k]; else { st.done[k] = 1; if (!st.cards[d.know]) { const n = new Date(); n.setDate(n.getDate() + 1); st.cards[d.know] = { box: 1, due: dstr(n) }; } } save(); const y = scrollY; route(); scrollTo(0, y); }
-  if (d.typedone) { if (isDone(d.typedone)) { delete st.done[d.typedone]; training(d.typedone.slice(2)).forEach(p => delete st.solved[p.id]); } else st.done[d.typedone] = 1; save(); const y = scrollY; route(); scrollTo(0, y); }
+  if (d.typedone) { setType(d.typedone.slice(2), !isDone(d.typedone)); save(); const y = scrollY; route(); scrollTo(0, y); }
   if (d.act === 'step') { const n = $('.reveal .hid'); if (n) { let m = n; do { m.classList.remove('hid'); m = m.matches('h3') ? $('.reveal .hid') : null; } while (m); fit(main); } const more = $('.reveal .hid'); b.textContent = 'Следующий шаг'; if (!more) b.hidden = true; else b.scrollIntoView({ block: 'nearest' }); }
   if (d.act === 'answer') { $('.brief').hidden = false; b.hidden = true; fit(main); }
   if (d.act === 'hint') { const h = $$('.sol li[hidden]', box); if (h[0]) h[0].hidden = false; const n = $$('.sol li', box).length, left = h.length - 1; if (left > 0) b.textContent = `Подсказка: шаг ${n - left + 1} из ${n}`; else { $('.ans', box).hidden = false; $('.acts', box).hidden = true; $('.mark', box).hidden = false; } fit(box); }
@@ -211,10 +229,11 @@ main.addEventListener('click', e => {
   if (d.act === 'endex') { ex.end = Date.now(); keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'saveex') { st.exams.push({ d: today(), n: ex.name, s: points(ex.s), th: part(ex.s, PARTS[0]), pr: part(ex.s, PARTS[1]) }); ex = null; keep(); examView(); scrollTo(0, 0); }
   if (d.act === 'copy') { const c = $('#code'); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(() => { $('#cmsg').textContent = 'Скопировано'; }).catch(() => { c.select(); $('#cmsg').textContent = 'Выделено, скопируйте вручную'; }); }
-  if (d.act === 'merge') { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#incode').value.trim())))); if (!o.done) throw 0; Object.assign(st.done, o.done); for (const k in o.solved) if (st.solved[k] !== 'ok') st.solved[k] = o.solved[k]; for (const k in o.cards) if (!st.cards[k] || o.cards[k].due > st.cards[k].due) st.cards[k] = o.cards[k]; const seen = new Set(st.exams.map(x => JSON.stringify(x))); (o.exams || []).forEach(x => seen.has(JSON.stringify(x)) || st.exams.push(x)); save(); $('#imsg').textContent = 'Прогресс добавлен'; $('#code').value = btoa(unescape(encodeURIComponent(JSON.stringify(st)))); } catch (err) { $('#imsg').textContent = 'Код не подошёл. Скопируйте его целиком.'; } }
+  if (d.act === 'merge') { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#incode').value.trim())))); if (!o.done) throw 0; Object.assign(st.done, o.done); for (const k in o.days) if (!st.days[k] || o.days[k] < st.days[k]) st.days[k] = o.days[k]; for (const k in o.solved) if (st.solved[k] !== 'ok') st.solved[k] = o.solved[k]; for (const k in o.cards) if (!st.cards[k] || o.cards[k].due > st.cards[k].due) st.cards[k] = o.cards[k]; const seen = new Set(st.exams.map(x => JSON.stringify(x))); (o.exams || []).forEach(x => seen.has(JSON.stringify(x)) || st.exams.push(x)); save(); $('#imsg').textContent = 'Прогресс добавлен'; $('#code').value = btoa(unescape(encodeURIComponent(JSON.stringify(st)))); } catch (err) { $('#imsg').textContent = 'Код не подошёл. Скопируйте его целиком.'; } }
 });
 main.addEventListener('toggle', e => { if (e.target.open) fit(e.target); }, true);
 document.addEventListener('keydown', e => { if (e.target.matches('input,textarea')) return; const f = $('[data-act="flip"]'); if (e.code === 'Space' && f && !$('.flip').hidden) { e.preventDefault(); f.click(); } else if ('123'.includes(e.key) && $('.rate') && !$('.rate').hidden) rate(+e.key - 1); });
+save();
 route();
 if (document.fonts) document.fonts.ready.then(() => fit(main));
 }
