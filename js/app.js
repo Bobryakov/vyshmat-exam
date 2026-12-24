@@ -29,7 +29,8 @@ const low = s => s[0].toLowerCase() + s.slice(1);
 const item = i => Array.isArray(i) ? { k: i[0], label: i[1], href: i[2] } : i[0] === 't' ? { k: i, label: (TH[i.slice(2)].proof ? 'Доказательство: ' : 'Теория: ') + TH[i.slice(2)].title, href: i } : { k: i, label: 'Задачи: ' + low(TY[i.slice(2)].title), href: i };
 const isDone = k => !!st.done[k] || (k.startsWith('k-') && training(k.slice(2)).every(p => st.solved[p.id] === 'ok'));
 const row = i => `<label class="chk ${isDone(i.k) ? 'on' : ''}"><input type="checkbox" data-done="${i.k}" ${isDone(i.k) ? 'checked' : ''}><span>${i.label}</span></label><a class="go" href="#${i.href}" aria-label="Открыть: ${i.label}">Открыть</a>`;
-const rows = a => `<ul class="todo">${a.map(i => `<li>${row(i)}</li>`).join('')}</ul>`;
+const uses = id => USES[id] ? `Опирается на: ${USES[id].map(([k, s]) => `<a href="#t-${k}">${s}</a>`).join(', ')}.` : '';
+const rows = a => `<ul class="todo">${a.map(i => `<li>${row(i)}${i.k[0] === 't' && uses(i.k.slice(2)) ? `<small class="uses">${uses(i.k.slice(2))}</small>` : ''}</li>`).join('')}</ul>`;
 function curve() {
   const W = Math.max(320, main.clientWidth), H = 230, l = 20, r = 20, b = 30, t = 24, n = PLAN.length, X = i => l + (W - l - r) * i / n, all = PLAN.reduce((s, d) => s + d[2].length, 0), Y = v => H - b - (H - b - t) * v / all;
   let s = 0; const plan = [[0, 0]]; PLAN.forEach((d, i) => { s += d[2].length; plan.push([i + 1, s]); });
@@ -49,7 +50,7 @@ function planView() {
     ${late.length ? `<h2>Догнать (${late.length})</h2><p class="mut">Из прошлых дней. Берите по одному-два пункта, когда есть время.</p>${rows(late)}` : ''}
     <h2>Повторение</h2><p>${dueCards().length ? `К повторению ${dueCards().length} ${pl(dueCards().length, 'карточка', 'карточки', 'карточек')}. <a href="#cards">Начать</a>` : 'Карточек к повторению сейчас нет. <a href="#cards">Открыть все карточки</a>'}</p>
     <h2>Слабые места${weak().length ? ` (${weak().length})` : ''}</h2>${weak().length ? `<ul class="weak">${weak().map(p => `<li><a href="#p-${p.id}">${TY[p.type].title}</a><small>${p.extra ? extraName(p, extra(p.type).indexOf(p) + 1) : `Задача ${training(p.type).indexOf(p) + 1}. ${p.src}`}</small></li>`).join('')}</ul><p class="mut">Решите задачу снова и нажмите «Решено верно», тогда она уйдёт из списка.</p>` : '<p class="mut">Здесь соберутся задачи, которые вы отметите «Повторить позже».</p>'}
-  </section><section><h2>Весь план</h2><p class="mut">Часов нет специально: время решаете вы. Невыполненное само перейдёт в список «Догнать».</p>
+  </section><section><h2>Весь план</h2><p class="mut">Сначала все 10 доказательств, потом 17 вопросов для собеседования. Часов нет специально: время решаете вы. Невыполненное само перейдёт в список «Догнать».</p>
     ${PLAN.map(d => { const it = d[2].map(item), k = it.filter(i => isDone(i.k)).length; return `<details class="day ${d[0] === td ? 'now' : ''}" ${d[0] === td ? 'open' : ''}><summary><b>${nice(d[0])}, ${WD[at(d[0]).getDay()]}</b><span>${d[1]}</span><i>${it.length ? k + '/' + it.length : ''}</i></summary>${it.length ? rows(it) : '<p class="mut">Ничего не запланировано.</p>'}</details>`; }).join('')}
     <div class="day last"><b>12 января, вт</b><span>Экзамен</span></div></section></div>`);
 }
@@ -72,7 +73,7 @@ function questionView(id) {
   const task = TYPES.filter(y => y.theory.includes(id));
   const body = tab === 'full' ? `${vizHtml(t.viz)}<div class="txt">${t.full}</div>` : tab === 'brief' ? `<p class="mut">Этой записи достаточно для ответа. Перепишите её по памяти, затем сверьте.</p><div class="brief">${t.brief}</div>`
     : `<div class="self"><p>Закройте тетрадь и ${t.proof ? 'запишите формулировку и доказательство' : 'запишите ответ'} по памяти. Потом сверяйтесь.</p>${t.proof ? `<div class="txt reveal">${t.full}</div><p><button class="btn" data-act="step">Показать формулировку</button></p>` : `<div class="brief" hidden>${t.brief}</div><p><button class="btn" data-act="answer">Показать ответ</button></p>`}</div>`;
-  show(`<article class="page narrow"><p class="crumb"><a href="#theory">Теория</a> · ${t.proof ? 'с доказательством' : 'без доказательства'}, вопрос ${t.n}</p><h1>${t.title}</h1>
+  show(`<article class="page narrow"><p class="crumb"><a href="#theory">Теория</a> · ${t.proof ? 'с доказательством' : 'без доказательства'}, вопрос ${t.n}</p><h1>${t.title}</h1>${t.proof ? `<p class="mut">${uses(id)}</p>` : ''}
     <div class="tabs" role="tablist">${[['full', 'Полностью'], ['brief', 'Кратко'], ['self', 'Проверка']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${body}
     ${task.length && tab !== 'self' ? `<p class="rel">Задачи на эту тему: ${task.map(y => `<a href="#k-${y.id}">${low(y.title)}</a>`).join('; ')}.</p>` : ''}
