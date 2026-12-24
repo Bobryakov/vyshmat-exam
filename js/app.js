@@ -17,6 +17,7 @@ const TH = Object.fromEntries(THEORY.map(t => [t.id, t])), PR = Object.fromEntri
 const ofType = id => PROBLEMS.filter(p => p.type === id);
 const training = id => ofType(id).slice(1).filter(p => !p.extra); // первая задача вида разобрана как пример, отметки у неё нет
 const extra = id => ofType(id).filter(p => p.extra);
+const extraName = (p, n) => `Дополнительная задача ${n}${p.src === 'Дополнительная задача' ? '' : '. ' + p.src}`;
 const weak = () => PROBLEMS.filter(p => st.solved[p.id] === 'bad');
 
 const { safe, fit, render } = Formulas;
@@ -47,7 +48,7 @@ function planView() {
     ${cur ? (cur[2].length ? rows(cur[2].map(item)) : '<p>Сегодня по плану отдых.</p>') : left === 0 ? '<p>Пролистайте <a href="#theory">краткие записи</a>. Удачи!</p>' : left > 0 && next ? `<p>План начинается ${nice(next[0])}. Можно начать раньше:</p>${rows(next[2].map(item))}` : ''}
     ${late.length ? `<h2>Догнать (${late.length})</h2><p class="mut">Из прошлых дней. Берите по одному-два пункта, когда есть время.</p>${rows(late)}` : ''}
     <h2>Повторение</h2><p>${dueCards().length ? `К повторению ${dueCards().length} ${pl(dueCards().length, 'карточка', 'карточки', 'карточек')}. <a href="#cards">Начать</a>` : 'Карточек к повторению сейчас нет. <a href="#cards">Открыть все карточки</a>'}</p>
-    <h2>Слабые места${weak().length ? ` (${weak().length})` : ''}</h2>${weak().length ? `<ul class="weak">${weak().map(p => `<li><a href="#p-${p.id}">${TY[p.type].title}</a><small>${p.extra ? `Дополнительная задача ${extra(p.type).indexOf(p) + 1}` : `Задача ${training(p.type).indexOf(p) + 1}. ${p.src}`}</small></li>`).join('')}</ul><p class="mut">Решите задачу снова и нажмите «Решено верно», тогда она уйдёт из списка.</p>` : '<p class="mut">Здесь соберутся задачи, которые вы отметите «Повторить позже».</p>'}
+    <h2>Слабые места${weak().length ? ` (${weak().length})` : ''}</h2>${weak().length ? `<ul class="weak">${weak().map(p => `<li><a href="#p-${p.id}">${TY[p.type].title}</a><small>${p.extra ? extraName(p, extra(p.type).indexOf(p) + 1) : `Задача ${training(p.type).indexOf(p) + 1}. ${p.src}`}</small></li>`).join('')}</ul><p class="mut">Решите задачу снова и нажмите «Решено верно», тогда она уйдёт из списка.</p>` : '<p class="mut">Здесь соберутся задачи, которые вы отметите «Повторить позже».</p>'}
   </section><section><h2>Весь план</h2><p class="mut">Часов нет специально: время решаете вы. Невыполненное само перейдёт в список «Догнать».</p>
     ${PLAN.map(d => { const it = d[2].map(item), k = it.filter(i => isDone(i.k)).length; return `<details class="day ${d[0] === td ? 'now' : ''}" ${d[0] === td ? 'open' : ''}><summary><b>${nice(d[0])}, ${WD[at(d[0]).getDay()]}</b><span>${d[1]}</span><i>${it.length ? k + '/' + it.length : ''}</i></summary>${it.length ? rows(it) : '<p class="mut">Ничего не запланировано.</p>'}</details>`; }).join('')}
     <div class="day last"><b>12 января, вт</b><span>Экзамен</span></div></section></div>`);
@@ -87,7 +88,7 @@ function tasksView() {
   show(`<div class="page"><h1>Задачи</h1><p class="lead">В билете три задачи. В образце кафедры это двойной интеграл, криволинейный интеграл и ряд, по нему и указаны номера заданий. Основные задачи взяты из ваших контрольных, образца билета и двух прежних примеров. Для двойных интегралов и формулы Грина есть ещё дополнительные, в том же стиле. Сначала алгоритм и разбор, затем тренировка с пошаговыми подсказками.</p>
   <ol class="types">${TYPES.map(t => { const n = training(t.id).length, k = cnt(t.id); return `<li><a href="#k-${t.id}"><span>${t.title}</span><small>вероятно, задание ${t.slot} в билете</small><i class="bar"><u style="width:${100 * k / n}%"></u></i><em>${k} из ${n}</em></a></li>`; }).join('')}</ol></div>`);
 }
-const probHtml = (p, open, n) => `<section class="prob ${st.solved[p.id] || ''}" id="p-${p.id}"><p class="src">${p.extra ? 'Дополнительная задача ' + n : n ? 'Задача ' + n + '. ' : ''}${p.extra ? '' : p.src}</p><div class="q">${p.q}</div>${p.fig ? `<details class="fig" ${open ? 'open' : ''}><summary>Рисунок</summary>${p.fig()}</details>` : ''}
+const probHtml = (p, open, n) => `<section class="prob ${st.solved[p.id] || ''}" id="p-${p.id}"><p class="src">${p.extra ? extraName(p, n) : n ? 'Задача ' + n + '. ' : ''}${p.extra ? '' : p.src}</p><div class="q">${p.q}</div>${p.fig ? `<details class="fig" ${open ? 'open' : ''}><summary>Рисунок</summary>${p.fig()}</details>` : ''}
   <ol class="sol">${p.steps.map(s => `<li ${open ? '' : 'hidden'}>${s}</li>`).join('')}</ol><div class="ans" ${open ? '' : 'hidden'}><b>Ответ:</b> ${p.ans}</div>
   ${open ? '' : `<div class="acts"><button class="btn" data-act="hint">Подсказка: шаг 1 из ${p.steps.length}</button><button class="btn" data-act="all">Показать решение</button></div><div class="mark" hidden><span>Получилось?</span><button class="btn" data-mark="ok" data-p="${p.id}">Решено верно</button><button class="btn" data-mark="bad" data-p="${p.id}">Повторить позже</button></div>`}</section>`;
 function typeView(id) {
@@ -96,7 +97,7 @@ function typeView(id) {
     <h2>Как решать</h2><div class="txt">${t.algo.join('')}</div><p class="rel">Теория: ${t.theory.map(x => `<a href="#t-${x}">${low(TH[x].title)}</a>`).join('; ')}.</p>
     <h2>Разбор</h2>${probHtml(a[0], true)}
     <h2>Тренировка</h2><p class="mut">Решите на бумаге, затем открывайте шаги по одному.</p>${training(id).map((p, j) => probHtml(p, false, j + 1)).join('')}
-    ${extra(id).length ? `<h2>Ещё задачи</h2><p class="mut">Их нет в ваших контрольных, они составлены в том же стиле. На отметку о прохождении темы не влияют.</p>${extra(id).map((p, j) => probHtml(p, false, j + 1)).join('')}` : ''}
+    ${extra(id).length ? `<h2>Ещё задачи</h2><p class="mut">Здесь задачи из образца билета и задачи, составленные в том же стиле. На отметку о прохождении темы не влияют.</p>${extra(id).map((p, j) => probHtml(p, false, j + 1)).join('')}` : ''}
     <div class="foot"><button class="btn ${isDone('k-' + id) ? 'ok' : 'pri'}" data-typedone="k-${id}">${isDone('k-' + id) ? 'Пройдено ✓ (снять отметку)' : 'Отметить тему пройденной'}</button><nav>${nx ? `<a href="#k-${nx.id}">${nx.title} →</a>` : ''}</nav></div></article>`);
 }
 
